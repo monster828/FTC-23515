@@ -32,7 +32,7 @@ public class RobotConfig extends LinearOpMode2026 {
         RoSwitch limelightDarkMode = new RoSwitch("Limelight Dark Mode",telemetry);
         //Add new UI components here
         tests.add(turretALabel); tests.add(turretA); tests.add(isComp);
-        gui.add(isRedAlliance); gui.add(doShoot);
+        gui.add(isRedAlliance); gui.add(doShoot); gui.add(limelightDarkMode);
         File f = new File(path);
         try {
             if (!f.exists()) f.createNewFile();
