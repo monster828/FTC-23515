@@ -53,6 +53,8 @@ public abstract class LinearOpMode2026 extends LinearOpMode {
     static final double FLYWHEEL_P = 173.2;
     static final double FLYWHEEL_F = 17.19;
 
+    public static boolean isInLimelightDarkMode;
+
     public Servo hood;
 
     public Servo il;
@@ -81,6 +83,7 @@ public abstract class LinearOpMode2026 extends LinearOpMode {
         try {
             isCurrentAllienceRed = MiscUtils.readConfig(configPath, (byte) 2) == 0;
             isCompetition = MiscUtils.readConfig(configPath, (byte) 3) == 0;
+            isInLimelightDarkMode = MiscUtils.readConfig(configPath, (byte) 5) == 0;
         } catch (Exception e) {}
 
         telemetry.addLine("Current Alliance: " + (isCurrentAllienceRed ? "Red" : "Blue"));

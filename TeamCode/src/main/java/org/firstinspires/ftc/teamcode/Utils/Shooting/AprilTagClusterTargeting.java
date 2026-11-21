@@ -226,7 +226,7 @@ public class AprilTagClusterTargeting {
 
     public AprilTagClusterTargeting() {
         // Same pipelines AprilTagsTurretTarget uses: 4 red, 3 blue
-        this(LinearOpMode2026.isCurrentAllienceRed ? 4 : 3);
+        this(LinearOpMode2026.isCurrentAllienceRed ? (LinearOpMode2026.isInLimelightDarkMode ? 6 : 4) : (LinearOpMode2026.isInLimelightDarkMode ? 5 : 3));
     }
 
     public AprilTagClusterTargeting(int limelightPipeline) {

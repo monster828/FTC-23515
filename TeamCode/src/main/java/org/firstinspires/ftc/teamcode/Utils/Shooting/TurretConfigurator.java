@@ -39,15 +39,21 @@ public class TurretConfigurator {
     static final double MERGE_DISTANCE = 5.0;
 
     static final String CURVE_PATH = MiscUtils.dataFolder + "/shooterCurveLL.txt"; //changed from "/shooterCurve.txt"
+    static final String TIPPED_CURVE_PATH = MiscUtils.dataFolder + "/tippedShooterCurveLL.txt";
 
     // Seed points: {distanceToGoal, flywheel RPM, hood}
     static final double[][] SEED_POINTS = {
             {80, 2200, 0.2},
             {60, 2100, 0.15}
     };
+    static final double[][] TIPPED_SIDE_SEED_POINTS = {
+            {80, 2200, 0.2},
+            {60, 2100, 0.15}
+    };
 
     /** distance -> {rpm, hood}, sorted by distance */
     private final TreeMap<Double, double[]> curve = new TreeMap<>();
+    private final TreeMap<Double, double[]> tippedCurve = new TreeMap<>();
 
     private final LinearOpMode2026 op;
 
@@ -81,16 +87,20 @@ public class TurretConfigurator {
         circleTrigger = new ControlsTrigger(op.gamepad1, GamepadButton.GButton.circle);
         squareTrigger = new ControlsTrigger(op.gamepad1, GamepadButton.GButton.square);
 
-        if (!loadCurve()) {
+        if (!loadCurves()) {
             resetCurve();
         }
+    }
+
+    public double runTurret(double distance) {
+        return runTurret(distance,0);
     }
 
     /**
      * Call every loop.
      * @param distance current distance to the goal (same units as the seed points)
      */
-    public double runTurret(double distance) {
+    public double runTurret(double distance, double velocityAdjustment) {
         // Each trigger is true only once per press
         boolean dpadUp = dpadUpTrigger.IsTriggered();
         boolean dpadDown = dpadDownTrigger.IsTriggered();
@@ -162,6 +172,7 @@ public class TurretConfigurator {
         }
 
         // velocity is in RPM; setVelocity takes ticks per second
+        velocity += velocityAdjustment;
         op.flywheel.setVelocity(velocity * TICKS_PER_REV / 60.0);
         op.hood.setPosition(hoodAngle);
         previousFlywheelVelocity = velocity;
@@ -187,17 +198,19 @@ public class TurretConfigurator {
      * keeps following the line through the two nearest end points.
      */
     private double interpolate(double distance, int index) {
-        if (curve.size() == 1) return curve.firstEntry().getValue()[index];
+        TreeMap<Double, double[]> currentCurve = isOnTippedSide() ? tippedCurve : curve;
 
-        Map.Entry<Double, double[]> lower = curve.floorEntry(distance);
-        Map.Entry<Double, double[]> upper = curve.higherEntry(distance);
+        if (currentCurve.size() == 1) return currentCurve.firstEntry().getValue()[index];
+
+        Map.Entry<Double, double[]> lower = currentCurve.floorEntry(distance);
+        Map.Entry<Double, double[]> upper = currentCurve.higherEntry(distance);
 
         if (lower == null) { // Before the first point
-            lower = curve.firstEntry();
-            upper = curve.higherEntry(lower.getKey());
+            lower = currentCurve.firstEntry();
+            upper = currentCurve.higherEntry(lower.getKey());
         } else if (upper == null) { // After the last point
-            upper = curve.lastEntry();
-            lower = curve.lowerEntry(upper.getKey());
+            upper = currentCurve.lastEntry();
+            lower = currentCurve.lowerEntry(upper.getKey());
         }
 
         double x0 = lower.getKey(), x1 = upper.getKey();
@@ -206,15 +219,22 @@ public class TurretConfigurator {
     }
 
     private void addPoint(double distance, double rpm, double hood) {
+        TreeMap<Double, double[]> currentCurve = isOnTippedSide() ? tippedCurve : curve;
+
         // Replace any point that is basically at the same distance
-        curve.subMap(distance - MERGE_DISTANCE, true, distance + MERGE_DISTANCE, true).clear();
-        curve.put(distance, new double[]{rpm, hood});
+        currentCurve.subMap(distance - MERGE_DISTANCE, true, distance + MERGE_DISTANCE, true).clear();
+        currentCurve.put(distance, new double[]{rpm, hood});
     }
 
     private void resetCurve() {
         curve.clear();
         for (double[] p : SEED_POINTS) {
             curve.put(p[0], new double[]{p[1], p[2]});
+        }
+
+        tippedCurve.clear();
+        for (double[] p : TIPPED_SIDE_SEED_POINTS) {
+            tippedCurve.put(p[0], new double[]{p[1], p[2]});
         }
     }
 
@@ -227,10 +247,18 @@ public class TurretConfigurator {
         } catch (Exception e) {
             op.telemetry.addData("Curve save error", e.toString());
         }
+
+        try (FileWriter writer = new FileWriter(TIPPED_CURVE_PATH)) {
+            for (Map.Entry<Double, double[]> e : tippedCurve.entrySet()) {
+                writer.write(e.getKey() + "," + e.getValue()[0] + "," + e.getValue()[1] + "\n");
+            }
+        } catch (Exception e) {
+            op.telemetry.addData("Tipped Curve save error", e.toString());
+        }
     }
 
     /** @return true if at least two points were loaded */
-    private boolean loadCurve() {
+    private boolean loadCurves() {
         if (!MiscUtils.checkFile(CURVE_PATH)) return false;
 
         List<double[]> points = new ArrayList<>();
@@ -256,10 +284,38 @@ public class TurretConfigurator {
         for (double[] p : points) {
             curve.put(p[0], new double[]{p[1], p[2]});
         }
+
+        if (!MiscUtils.checkFile(TIPPED_CURVE_PATH)) return false;
+
+        points = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(TIPPED_CURVE_PATH))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.trim().split(",");
+                if (parts.length != 3) continue;
+                points.add(new double[]{
+                        Double.parseDouble(parts[0]),
+                        Double.parseDouble(parts[1]),
+                        Double.parseDouble(parts[2])
+                });
+            }
+        } catch (Exception e) {
+            op.telemetry.addData("Tipped Curve load error", e.toString());
+            return false;
+        }
+
+        if (points.size() < 2) return false;
+
+        tippedCurve.clear();
+        for (double[] p : points) {
+            tippedCurve.put(p[0], new double[]{p[1], p[2]});
+        }
+
         return true;
     }
 
     void showTelemetry(double distance) {
+        op.telemetry.addData("Current Side", isOnTippedSide() ? "On Tipped" : "Not Tipped");
         op.telemetry.addData("Distance To Goal", "%.2f", distance);
         op.telemetry.addData("Flywheel Wanted RPM ", velocity);
         op.telemetry.addData("Flywheel Current RPM ", "%.0f", op.flywheel.getVelocity() * 60.0 / TICKS_PER_REV);
@@ -271,4 +327,7 @@ public class TurretConfigurator {
         }
     }
 
+    boolean isOnTippedSide(){
+        return op.posGet.y() > 64;
+    }
 }

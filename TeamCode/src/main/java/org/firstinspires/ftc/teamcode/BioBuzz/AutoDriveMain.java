@@ -78,9 +78,9 @@ public class AutoDriveMain extends LinearOpMode2026 {
                 instant(() -> {
                     doTurret = false;
                     if (isBackAtStart){
-                        turretAimer.SetTargetPositionOverrideAllAround(MiscUtils.getDegreesFromMotor(0, 537.7));
+                        turretAimer.SetTargetPositionOverrideAllAround(MiscUtils.getMotorPositionFromDegrees(0, 537.7));
                     }else {
-                        turretAimer.SetTargetPositionOverrideAllAround(MiscUtils.getDegreesFromMotor(-90, 537.7));
+                        turretAimer.SetTargetPositionOverrideAllAround(MiscUtils.getMotorPositionFromDegrees(-90, 537.7));
                     }
                 }),
                 waitMs(500),

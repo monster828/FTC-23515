@@ -42,6 +42,8 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
     public double previousSeeTime;
     public double previousDistance;
 
+    public double velocityAdjustment;
+
     double tx = 0;
 
     @Override
@@ -60,6 +62,9 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
         ControlsTrigger controlTurret = new ControlsTrigger(new GamepadButton(gamepad2, GamepadButton.GButton.cross));
         ControlsTrigger opSquare = new ControlsTrigger(new GamepadButton(gamepad2, GamepadButton.GButton.square));
         boolean doesControlTurret = false;
+
+        ControlsTrigger velocityUp = new ControlsTrigger(new GamepadButton(gamepad2, GamepadButton.GButton.dpad_up));
+        ControlsTrigger velocityDown = new ControlsTrigger(new GamepadButton(gamepad2, GamepadButton.GButton.dpad_down));
 
         toggleClusterTelem = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.triangle));
 
@@ -100,7 +105,8 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
 
                 goalDistance = getGoalDistance();
                 telemetry.addLine("--- Turret Configurator ---");
-                turretConfigurator.runTurret(goalDistance);
+                velocityAdjustment += ((velocityUp.IsTriggered() ? 1 : 0) - (velocityDown.IsTriggered() ? 1 : 0)) * 150;
+                turretConfigurator.runTurret(goalDistance, velocityAdjustment);
 
                 if (gamepad1.right_bumper){
                     startShot = System.currentTimeMillis();

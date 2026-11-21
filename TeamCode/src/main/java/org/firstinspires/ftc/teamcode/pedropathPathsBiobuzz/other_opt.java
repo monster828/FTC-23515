@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedropathPathsBiobuzz;
 
 
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -54,11 +53,16 @@ public class other_opt extends LinearOpMode2026 {
     TurretConfigurator turretConfigurator;
     double goalDistance;
 
+    public boolean doShoot;
+
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                waitForLimelightTx(1500),
-                shoot(),
+                conditional(() -> doShoot,
+                        sequential(waitForLimelightTx(1500),
+                                shoot()),
+                        instant(() -> {})),
+
                 follow(follower, path1())
         );
     }
@@ -66,6 +70,9 @@ public class other_opt extends LinearOpMode2026 {
     @Override
     public void runOpMode() {
         config();
+
+        doShoot = MiscUtils.readConfig(configPath, (byte) 4) == 0;
+
         // Turret starting angle copied from AutoDriveMain; check it matches how the turret sits at this start pose
         turretAimer = new Turret(turret, posGet, MiscUtils.getMotorPositionFromDegrees(0, 537.7));
         Scheduler.reset();
