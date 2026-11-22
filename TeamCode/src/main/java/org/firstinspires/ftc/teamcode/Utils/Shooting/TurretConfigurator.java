@@ -173,7 +173,7 @@ public class TurretConfigurator {
 
         // velocity is in RPM; setVelocity takes ticks per second
         velocity += velocityAdjustment;
-        op.flywheel.setVelocity(velocity * TICKS_PER_REV / 60.0);
+        op.flywheel.setVelocity((velocity) * TICKS_PER_REV / 60.0);
         op.hood.setPosition(hoodAngle);
         previousFlywheelVelocity = velocity;
         previousHoodPosition = hoodAngle;

@@ -103,7 +103,14 @@ public class other_opt extends LinearOpMode2026 {
 
             telemetry.addData("Flywheel velocity", flywheel.getVelocity());
             telemetry.addData("Wanted velocity", wantedVelocity);
-            if (notBailed) DoTurret();
+//            if (notBailed) DoTurret();
+
+            flywheel.setVelocity(wantedVelocity);
+
+
+            if (System.currentTimeMillis() - startTime > BAIL_TIME_MS && notBailed) {
+                bail();
+            }
 
             telemetry.update();
         }
