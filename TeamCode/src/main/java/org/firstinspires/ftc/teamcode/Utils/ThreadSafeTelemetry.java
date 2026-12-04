@@ -9,14 +9,14 @@ public class ThreadSafeTelemetry {
     Telemetry tem;
     ArrayList<String> labels = new ArrayList<>();
     ArrayList<String> data = new ArrayList<>();
-    ArrayList<Runnable> from = new ArrayList<>();
+    ArrayList<Object> from = new ArrayList<>();
     ArrayList<Boolean> fresh = new ArrayList<>();
 
     public ThreadSafeTelemetry(Telemetry tem) {
         this.tem = tem;
     }
 
-    public void addData(Runnable from, String label, String data) {
+    public void addData(Object from, String label, String data) {
         if(labels.contains(label)) {
             int i = labels.indexOf(label);
             this.data.set(i,data);
@@ -30,7 +30,7 @@ public class ThreadSafeTelemetry {
         }
         printTem();
     }
-    public void addLine(Runnable from, String line) {
+    public void addLine(Object from, String line) {
         this.from.add(from);
         labels.add(null);
         this.data.add(line);
@@ -50,7 +50,7 @@ public class ThreadSafeTelemetry {
         tem.update();
     }
 
-    public void update(Runnable from) {
+    public void update(Object from) {
         for(int i = 0; i < labels.size(); i++) {
             if(this.from.get(i) == from && !fresh.get(i)) {
                 labels.remove(i);
@@ -60,7 +60,7 @@ public class ThreadSafeTelemetry {
             }
         }
     }
-    public void clear(Runnable from) {
+    public void clear(Object from) {
         for(int i = 0; i < labels.size(); i++) {
             if(this.from.get(i) == from) {
                 labels.remove(i);
