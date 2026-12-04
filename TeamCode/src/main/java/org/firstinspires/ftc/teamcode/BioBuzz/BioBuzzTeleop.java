@@ -14,12 +14,13 @@ import org.firstinspires.ftc.teamcode.Utils.Shooting.AprilTagClusterTargeting;
 import org.firstinspires.ftc.teamcode.Utils.Shooting.Turret;
 import org.firstinspires.ftc.teamcode.Utils.Shooting.LimelightAngle;
 import org.firstinspires.ftc.teamcode.Utils.Shooting.TurretConfigurator;
+import org.firstinspires.ftc.teamcode.Utils.Shooting.TurretPinpoint;
 
 @TeleOp
 public class BioBuzzTeleop extends LinearOpMode2026 {
 
     TeleopMovementUtil teleopMovementUtil;
-    Turret turretAimer;
+    // Turret turretAimer;
 
     AprilTagClusterTargeting hiveTargeting;
 
@@ -46,18 +47,22 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
 
     double tx = 0;
 
+    TurretPinpoint turretPinpoint;
+
     @Override
     public void runOpMode(){
         config();
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "POC");
         teleopMovementUtil = new TeleopMovementUtil(gamepad1, mot);
-        turretAimer = new Turret(turret, posGet, 0);
+        // turretAimer = new Turret(turret, posGet, 0);
         distanceToHive = new DistanceToHive(posGet);
         turretConfigurator = new TurretConfigurator(this);
 
+        turretPinpoint = new TurretPinpoint(posGet, turret);
+
 
         // DELETE THIS LATER
-        posGet.Reset();
+        // posGet.Reset();
 
 
         ControlsTrigger shootTrigger = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.right_bumper));
@@ -101,7 +106,8 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
                 }
 
                 if (doesControlTurret){
-                    turretAimer.SetTargetPositionOverrideAllAround((((gamepad2.dpad_right ? 1 : 0) - (gamepad2.dpad_left ? 1 : 0)) * 100) + turret.getCurrentPosition());
+                    turretPinpoint.DoTurret();
+                    // turretAimer.SetTargetPositionOverrideAllAround((((gamepad2.dpad_right ? 1 : 0) - (gamepad2.dpad_left ? 1 : 0)) * 100) + turret.getCurrentPosition());
                     turret.setPower(0.7);
 
                     if (opSquare.IsTriggered()){
@@ -226,38 +232,43 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
 
 
 
-// cluster code (wrapped so a bug here can't stop the turret / shooter)
-        try {
-            if (hiveTargeting.update(limelight)) {
-                tx = hiveTargeting.getTx();
-            }
-        } catch (Exception e) {
-            telemetry.addData("Cluster error", e.toString());
-        }
-        // This will turn the turret to the april tags (if it sees it)
-
-         tx = turretAimer.UpdateTxValue(limelight);
 
 
+        // Limelight April Tag Detection
 
-        turretAimer.ChangeAngleSetPosition(tx + (gamepad2.right_trigger > 0.1 ? gamepad2.right_trigger * 10 : 0) - (gamepad2.left_trigger > 0.1 ? gamepad2.left_trigger * 10 : 0), posGet.getVr());
-
-        double positionChange = MiscUtils.getMotorPositionFromDegrees(tx, 537.7);
-
-        telemetry.addLine("tx: " + tx);
-        telemetry.addLine("Amount of Position changes: " + positionChange);
-
-        turretAimer.CheckPositionAndSetPower(telemetry);
-// cluster code
-        try {
-            if (toggleClusterTelem.IsTriggered()) {
-                showClusterTelem = !showClusterTelem; // triangle turns cluster telemetry on/off
-            }
-            if (showClusterTelem) {
-                hiveTargeting.addTelemetry(telemetry);
-            }
-        } catch (Exception e) {
-            telemetry.addData("Cluster telemetry error", e.toString());
-        }
+//
+//// cluster code (wrapped so a bug here can't stop the turret / shooter)
+//        try {
+//            if (hiveTargeting.update(limelight)) {
+//                tx = hiveTargeting.getTx();
+//            }
+//        } catch (Exception e) {
+//            telemetry.addData("Cluster error", e.toString());
+//        }
+//        // This will turn the turret to the april tags (if it sees it)
+//
+//        tx = turretAimer.UpdateTxValue(limelight);
+//
+//
+//
+//        turretAimer.ChangeAngleSetPosition(tx + (gamepad2.right_trigger > 0.1 ? gamepad2.right_trigger * 10 : 0) - (gamepad2.left_trigger > 0.1 ? gamepad2.left_trigger * 10 : 0), posGet.getVr());
+//
+//        double positionChange = MiscUtils.getMotorPositionFromDegrees(tx, 537.7);
+//
+//        telemetry.addLine("tx: " + tx);
+//        telemetry.addLine("Amount of Position changes: " + positionChange);
+//
+//        turretAimer.CheckPositionAndSetPower(telemetry);
+//// cluster code
+//        try {
+//            if (toggleClusterTelem.IsTriggered()) {
+//                showClusterTelem = !showClusterTelem; // triangle turns cluster telemetry on/off
+//            }
+//            if (showClusterTelem) {
+//                hiveTargeting.addTelemetry(telemetry);
+//            }
+//        } catch (Exception e) {
+//            telemetry.addData("Cluster telemetry error", e.toString());
+//        }
     }
 }

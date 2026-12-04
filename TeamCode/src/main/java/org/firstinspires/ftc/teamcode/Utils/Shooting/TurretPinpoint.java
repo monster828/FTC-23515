@@ -1,0 +1,52 @@
+package org.firstinspires.ftc.teamcode.Utils.Shooting;
+
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+
+import org.firstinspires.ftc.teamcode.Utils.MiscUtils;
+import org.firstinspires.ftc.teamcode.Utils.Movement.PosGetters.PositionGetter;
+
+public class TurretPinpoint {
+
+    public double maxPosition = MiscUtils.getMotorPositionFromDegrees(185, 537.7); //185
+    public double minPosition = MiscUtils.getMotorPositionFromDegrees(-185,537.7);
+
+    // THESE ARE NOT ACTUAL VALUES
+    // x , y
+    double[] goalPositionTipped = {0,0};
+    double[] goalPositionUp = {0,0};
+
+    PositionGetter posGet;
+
+    DcMotorEx turret;
+
+    public TurretPinpoint(PositionGetter positionGetter, DcMotorEx turretMotor){ // ADD OFFSET
+        posGet = positionGetter;
+        turret = turretMotor;
+    }
+
+    double range = maxPosition - minPosition;
+
+    public void DoTurret(){
+        double yPosition = posGet.y();
+        double xPosition = posGet.x();
+
+        double[] goalPosition = goalPositionTipped; // Update to toggle
+        double disX = goalPosition[0] - xPosition;
+        double disY = goalPosition[1] - yPosition;
+        double angle = Math.toDegrees(Math.atan2(disY, disX));
+
+        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(angle, 537.7);
+
+        if (turretTargetPosition > maxPosition || turretTargetPosition < minPosition) {
+            turretTargetPosition = minPosition + ((turretTargetPosition - minPosition) % range + range) % range;
+        }
+
+        turret.setTargetPosition((int) turretTargetPosition);
+    }
+
+
+
+
+
+
+}
