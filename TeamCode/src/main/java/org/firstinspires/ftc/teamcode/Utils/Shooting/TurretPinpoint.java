@@ -29,13 +29,14 @@ public class TurretPinpoint {
     public void DoTurret(){
         double yPosition = posGet.y();
         double xPosition = posGet.x();
+        double rotation = posGet.r();
 
         double[] goalPosition = goalPositionTipped; // Update to toggle
         double disX = goalPosition[0] - xPosition;
         double disY = goalPosition[1] - yPosition;
-        double angle = Math.toDegrees(Math.atan2(disY, disX));
+        double angle = Math.toDegrees(Math.atan2(disX,disY));
 
-        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(angle, 537.7);
+        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(angle + rotation, 537.7);
 
         if (turretTargetPosition > maxPosition || turretTargetPosition < minPosition) {
             turretTargetPosition = minPosition + ((turretTargetPosition - minPosition) % range + range) % range;
