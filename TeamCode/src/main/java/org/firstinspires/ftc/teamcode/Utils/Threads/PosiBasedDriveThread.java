@@ -119,7 +119,6 @@ public class PosiBasedDriveThread extends Thread {
                 opMode.telemetry.addLine("IDLE");
             }
             opMode.telemetry.addLine("PBDT is running");
-            opMode.telemetry.update();
         }
     }
 
