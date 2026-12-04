@@ -21,7 +21,7 @@ public class PosiBasedDriveThread extends Thread {
     ArrayList<Position> path = new ArrayList<>();
     DcMotor[] mot;
     PositionGetter posGet;
-    LinearOpMode opMode;
+    LinearOpMode2026 opMode;
 
     public PosiBasedDriveThread(LinearOpMode2026 opMode) {
         this.mot = opMode.mot;
@@ -49,15 +49,15 @@ public class PosiBasedDriveThread extends Thread {
                     float yD = path.get(1).y()-robot.y();
                     angle = (float) Math.atan2(xD,yD);
                     rD = MiscUtils.getAngleDifferenceDegrees(robot.r(),path.get(1).r());
-                    opMode.telemetry.addData("X diff",xD);
-                    opMode.telemetry.addData("Y diff",yD);
+                    opMode.threadTelemetry.addData(this,"X diff", String.valueOf(xD));
+                    opMode.threadTelemetry.addData(this,"Y diff", String.valueOf(yD));
                 } else {
                     angle = (float) Math.atan2(path.get(0).x()-robot.x(),path.get(0).y()-robot.y());
                     rD = MiscUtils.getAngleDifferenceDegrees(robot.r(),path.get(0).r());
-                    opMode.telemetry.addData("X diff",path.get(0).x()-robot.x());
-                    opMode.telemetry.addData("Y diff",path.get(0).y()-robot.y());
+                    opMode.threadTelemetry.addData(this,"X diff", String.valueOf(path.get(0).x()-robot.x()));
+                    opMode.threadTelemetry.addData(this,"Y diff", String.valueOf(path.get(0).y()-robot.y()));
                 }
-                opMode.telemetry.addData("R diff",rD);
+                opMode.threadTelemetry.addData(this,"R diff", String.valueOf(rD));
                 float rP = 0;
                 if(Math.abs(rD) > rotTolerance) {
                     rP = MiscUtils.Clamp((rD / 12),-1.0f,1.0f);
@@ -82,12 +82,12 @@ public class PosiBasedDriveThread extends Thread {
                 }
                 float p2 = 0;
                 if(transP > 0) p2 = MiscUtils.Clamp(transP*(m/5),0.15f,transP);
-                opMode.telemetry.addData("Power",p2);
-                opMode.telemetry.addData("Angle",angle);
-                opMode.telemetry.addData("rP",rP);
-                opMode.telemetry.addData("distance",m);
-                opMode.telemetry.addData("last",last);
-                opMode.telemetry.addData("Points remaining",path.size());
+                opMode.threadTelemetry.addData(this,"Power", String.valueOf(p2));
+                opMode.threadTelemetry.addData(this,"Angle", String.valueOf(angle));
+                opMode.threadTelemetry.addData(this,"rP", String.valueOf(rP));
+                opMode.threadTelemetry.addData(this,"distance", String.valueOf(m));
+                opMode.threadTelemetry.addData(this,"last", String.valueOf(last));
+                opMode.threadTelemetry.addData(this,"Points remaining", String.valueOf(path.size()));
 
                 DriveUtils.setBiases(1,2f,1);
                 DriveUtils.FieldDriveThing((float)Math.sin(angle)*p2,(float)Math.cos(angle)*p2,rP,0.7f, (float) Math.toRadians(robot.r()),mot);
@@ -104,7 +104,7 @@ public class PosiBasedDriveThread extends Thread {
                     i++;
                 }
 
-                opMode.telemetry.addData("i",i);
+                opMode.threadTelemetry.addData(this,"i", String.valueOf(i));
 
                 if(i < lookAhead && i < path.size()) {
                     if(i == path.size()-1) {last = true; i--;}
@@ -119,10 +119,11 @@ public class PosiBasedDriveThread extends Thread {
                 last = false;
                 idle = true;
                 DriveUtils.stop(mot);
-                opMode.telemetry.addLine("IDLE");
+                opMode.threadTelemetry.addLine(this,"IDLE");
             }
-            opMode.telemetry.addLine("PBDT is running");
-            opMode.telemetry.update();
+            opMode.threadTelemetry.addLine(this,"PBDT is running");
+            //opMode.telemetry.update();
+            opMode.threadTelemetry.update(this);
         }
     }
 

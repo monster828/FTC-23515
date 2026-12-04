@@ -59,6 +59,7 @@ public class ThreadSafeTelemetry {
                 this.from.remove(i);
             }
         }
+        printTem();
     }
     public void clear(Object from) {
         for(int i = 0; i < labels.size(); i++) {
@@ -69,6 +70,7 @@ public class ThreadSafeTelemetry {
                 this.from.remove(i);
             }
         }
+        printTem();
     }
 
 }
