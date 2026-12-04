@@ -45,7 +45,7 @@ public class TurretPinpoint {
         double disY = goalPosition[1] - yPosition;
         double angle = Math.toDegrees(Math.atan2(disX,disY));
 
-        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(angle + rotation, 537.7);
+        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(angle - rotation, 537.7);
 
         if (turretTargetPosition > maxPosition || turretTargetPosition < minPosition) {
             turretTargetPosition = minPosition + ((turretTargetPosition - minPosition) % range + range) % range;
