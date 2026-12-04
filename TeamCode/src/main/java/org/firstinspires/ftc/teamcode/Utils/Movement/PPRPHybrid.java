@@ -11,6 +11,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.ArrayList;
 
@@ -65,7 +66,7 @@ public class PPRPHybrid {
             tem.update();
         }
         lastPose = poses.get(poses.size()-1);
-        return Paths.path(paths.toArray(new Path[0]));
+        return Paths.path(paths.toArray(new Path[0])).with(Constants.foresightConfig.maxPathSpeed.at(0.8));
     }
 
     public static void runPath(Position[] path) {

@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.Utils.Movement.PPRPHybrid;
 import org.firstinspires.ftc.teamcode.Utils.Movement.Pathfinder;
 import org.firstinspires.ftc.teamcode.Utils.Movement.Position;
 import org.firstinspires.ftc.teamcode.Utils.Threads.FollowerThread;
+import org.firstinspires.ftc.teamcode.Utils.Threads.PosiBasedDriveThread;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.Random;
@@ -29,22 +30,22 @@ public class PathfindingTest extends LinearOpMode2026 {
     @Override
     public void runOpMode() throws InterruptedException {
         config();
-        follower = Constants.create(hardwareMap);
+        /*follower = Constants.create(hardwareMap);
         follower.setPose(new Pose(9,9,Math.toRadians(90)));
         follower.update();
         FollowerThread folThread = new FollowerThread(this,follower);
-        PPRPHybrid.setFollower(follower);
+        PPRPHybrid.setFollower(follower);*/
         //For starter bot
         //mot[1].setDirection(DcMotorSimple.Direction.FORWARD); mot[3].setDirection(DcMotorSimple.Direction.FORWARD);
         //posGet.setSetup(RobotOdoSetup.PINPOINTSTARTER2026);
         Random random = new Random();
-        //PosiBasedDriveThread dt = new PosiBasedDriveThread(this);
+        PosiBasedDriveThread dt = new PosiBasedDriveThread(this);
         Pathfinder.compileDefaultObstaclesLC(11);
         MatrixDrawer.fillSquare(Pathfinder.obstacle,38,0,120,72,true);
-        //posGet.setOffset(9,9);
+        posGet.setOffset(9,9);
         waitForStart();
-        folThread.start();
-        //dt.start();
+        //folThread.start();
+        dt.start();
         Position[] startLaunch = new Position[] {
                 new Position(9,9,0),
                 new Position(10,10,0),
@@ -52,20 +53,13 @@ public class PathfindingTest extends LinearOpMode2026 {
                 new Position(12,12,0),
                 new Position(13,13,0)
         };
-        Position[] startLaunch2 = new Position[] {
-                new Position(13,13,0),
-                new Position(13,14,0),
-                new Position(13,15,0),
-                new Position(14,16,0),
-                new Position(14,17,0)
-        };
-        PPRPHybrid.runPath(startLaunch);
+        //PPRPHybrid.runPath(startLaunch);
         //follower.follow(Paths.line(start, path1).constant(path1));
-        PPRPHybrid.lastPose = path1;
-        //dt.queuePath(startLaunch);
+        //PPRPHybrid.lastPose = path1;
+        dt.queuePath(startLaunch);
         sleep(50);
-        //while(!dt.idle());
-        while(follower.isBusy()) {}
+        while(!dt.idle()) {telemetry.addLine("Looooop");}
+        //while(follower.isBusy()) {}
         //follower.hold(path1);
         //PPRPHybrid.runPath(startLaunch2);
         //sleep(50);
@@ -84,28 +78,35 @@ public class PathfindingTest extends LinearOpMode2026 {
                 }
             }
             if(x > 0) {
-                Pathfinder.pathfind(
+                /*Pathfinder.pathfind(
                         (int) PPRPHybrid.lastPose.x(),
                         (int) PPRPHybrid.lastPose.y(),
                         (int) (90-Math.toDegrees(PPRPHybrid.lastPose.heading())),
                         x,
                         y
+                );*/
+                Pathfinder.pathfind(
+                        (int) posGet.x(),
+                        (int) posGet.y(),
+                        (int) posGet.r(),
+                        x,
+                        y
                 );
-                telemetry.addData("Current pos",PPRPHybrid.lastPose.toString());
+                //telemetry.addData("Current pos",PPRPHybrid.lastPose.toString());
                 telemetry.addData("Target pos", x+","+y);
                 Pathfinder.saveI(1,50,"PathfinderTest"+runs);
-                //dt.queuePath(Pathfinder.pos.toArray(new Position[0]));
+                dt.queuePath(Pathfinder.pos.toArray(new Position[0]));
                 if(Pathfinder.pos.size() < 2) continue;
-                PPRPHybrid.runPath(Pathfinder.pos.toArray(new Position[0]));
+                //PPRPHybrid.runPath(Pathfinder.pos.toArray(new Position[0]));
                 sleep(40);
-                //while(!dt.idle() && opModeIsActive() && !gamepad1.a);
-                while(follower.isBusy() && opModeIsActive() && !gamepad1.a){
+                while(!dt.idle() && opModeIsActive() && !gamepad1.a);
+                /*while(follower.isBusy() && opModeIsActive() && !gamepad1.a){
                     telemetry.addData("Position",follower.pose().toString());
                     telemetry.addData("Follower Status",follower.mode().toString());
                     telemetry.addData("Target Pos",PPRPHybrid.lastPose.toString());
                     telemetry.update();
                 }
-                follower.hold(PPRPHybrid.lastPose);
+                follower.hold(PPRPHybrid.lastPose);*/
                 while(gamepad1.a);
                 runs++;
             }
