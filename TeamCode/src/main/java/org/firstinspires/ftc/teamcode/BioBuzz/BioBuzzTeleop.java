@@ -55,6 +55,11 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
         distanceToHive = new DistanceToHive(posGet);
         turretConfigurator = new TurretConfigurator(this);
 
+
+        // DELETE THIS LATER
+        posGet.Reset();
+
+
         ControlsTrigger shootTrigger = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.right_bumper));
         ControlsTrigger intakeTrigger = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.cross));
         ControlsTrigger inverseLiftTrigger = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.left_bumper));
@@ -84,6 +89,10 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
         while (opModeIsActive()){
             double goalDistance = distanceToHive.GetDistance(); // replaced by Limelight distance below when it sees the hive
             try {
+                telemetry.addData("x", posGet.x());
+                telemetry.addData("y", posGet.y());
+                telemetry.addData("heading", posGet.r());
+
                 teleopMovementUtil.UpdateDrive();
                 telemetry.addLine("--- BioBuzz Teleop ---");
 

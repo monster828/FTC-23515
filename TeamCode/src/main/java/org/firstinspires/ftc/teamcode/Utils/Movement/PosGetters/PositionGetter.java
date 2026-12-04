@@ -53,4 +53,8 @@ public abstract class PositionGetter {
     public void setSetup(RobotOdoSetup setup) {this.setup = setup;}
     public RobotOdoSetup getSetup() {return setup;}
 
+    public void Reset(){
+
+    }
+
 }

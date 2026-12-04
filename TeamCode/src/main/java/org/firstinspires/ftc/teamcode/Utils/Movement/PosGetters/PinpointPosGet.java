@@ -92,4 +92,10 @@ public class PinpointPosGet extends PositionGetter {
         UpdatePinpoint();
         return _pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES);
     }
+
+    @Override
+    public void Reset(){
+        _pinpoint.recalibrateIMU();
+        _pinpoint.resetPosAndIMU();
+    }
 }
