@@ -42,6 +42,8 @@ public class TurretPinpoint {
         }
 
         turret.setTargetPosition((int) turretTargetPosition);
+
+        turret.setPower(Math.max(0.7, Math.abs(turret.getCurrentPosition() - turretTargetPosition)) / 500);
     }
 
 
