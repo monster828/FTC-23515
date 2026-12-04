@@ -62,7 +62,7 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
 
 
         // DELETE THIS LATER
-        // posGet.Reset();
+        posGet.Reset();
 
 
         ControlsTrigger shootTrigger = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.right_bumper));
