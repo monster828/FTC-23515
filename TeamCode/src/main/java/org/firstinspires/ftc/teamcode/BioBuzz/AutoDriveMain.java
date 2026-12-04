@@ -16,8 +16,13 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.pedropathing.paths.interpolator.Interpolator;
 
+import org.firstinspires.ftc.teamcode.Utils.Shooting.AprilTagClusterTargeting;
+import org.firstinspires.ftc.teamcode.Utils.Shooting.LimelightAngle;
+import org.firstinspires.ftc.teamcode.Utils.Shooting.LimelightMotionCompensator;
+import org.firstinspires.ftc.teamcode.Utils.Shooting.LimelightMotionCompensator.ShotSolution;
 import org.firstinspires.ftc.teamcode.Utils.Shooting.Turret;
 import org.firstinspires.ftc.teamcode.Utils.LinearOpMode2026;
+import org.firstinspires.ftc.teamcode.BioBuzz.BioBuzzTeleop;
 import org.firstinspires.ftc.teamcode.Utils.MiscUtils;
 import org.firstinspires.ftc.teamcode.Utils.Movement.MovementUtils;
 import org.firstinspires.ftc.teamcode.Utils.Positioning.DistanceToHive;
@@ -36,8 +41,7 @@ public class AutoDriveMain extends LinearOpMode2026 {
     private final Pose point2Control1 = poseFactory.of(30.0, 29.9094, 0);
     private final Pose point2Control2 = poseFactory.of(0, 125.7339, 0);
     private final Pose point2Control3 = poseFactory.of(64.5333, 104.3615, 0);
-    private final Pose point2Segment1Heading = poseFactory.of(64.9433, 131.1091, 180);
-    private final Pose point3 = poseFactory.of(10, 120.6598, -178.837);
+    private final Pose point3 = poseFactory.of(12.5, 88.6598, -180); // -179 // x was 10.5
     private final Pose point3Control1 = poseFactory.of(64.8796, 98.922, 0);
     private final Pose point3Control2 = poseFactory.of(42.9879, 107.3295, 0);
     private final Pose path4 = poseFactory.of(57, 10, -178.9092);
@@ -49,13 +53,17 @@ public class AutoDriveMain extends LinearOpMode2026 {
     private final Pose path5Segment1Heading = poseFactory.of(60.5, 132, 180);
     private final Pose path5Segment3Start = poseFactory.of(60.5, 132, -89.8912);
     private final Pose path5Segment3End = poseFactory.of(60.5, 132, 270);
-//    private static final double HIVE_TY_THRESHOLD = 5.0;
 
     public Turret turretAimer;
     DistanceToHive distanceToHive;
+    AprilTagClusterTargeting hiveTargeting;
+    LimelightMotionCompensator motionCompensator;
+    ShotSolution currentSolution;
 
     boolean isBackAtStart = false;
     boolean notBailed = true;
+
+    boolean doTurret = true;
 
     TurretConfigurator turretConfigurator;
 
@@ -67,20 +75,34 @@ public class AutoDriveMain extends LinearOpMode2026 {
                 follow(follower, corner()),
                 waitMs(2000),
                 goBackIfHiveIsNotDown(),
+                instant(() -> {
+                    doTurret = false;
+                    if (isBackAtStart){
+                        turretAimer.SetTargetPositionOverrideAllAround(MiscUtils.getMotorPositionFromDegrees(0, 537.7));
+                    }else {
+                        turretAimer.SetTargetPositionOverrideAllAround(MiscUtils.getMotorPositionFromDegrees(-90, 537.7));
+                    }
+                }),
                 waitMs(500),
+                instant(() -> {
+                    //doTurret = true;
+                    turretAimer.SetTargetPositionOverrideAllAround(MiscUtils.getMotorPositionFromDegrees(0, 537.7));
+                }),
                 conditional( () -> isBackAtStart,
                         follow(follower, startToFlower()),
                         follow(follower, crossField())
                 ),
                 turnIntakeOff(),
-//                waitForLimelight(),
                 waitMs(100),
                 waitForLimelightTx(),
                 shoot(),
+                instant(() -> {
+                    notBailed = false;
+                }),
                 follow(follower, park()),
-                conditional( () -> !isCompetition, //when thing is set in config to return home
+                conditional( () -> !isCompetition,
                         follow(follower, toStart()),
-                        instant(() -> {}) // runs if the condition is false (does nothing)
+                        instant(() -> {})
                 ),
                 instant(() -> {
                     MovementUtils.autoEndPose = follower.pose();
@@ -98,18 +120,30 @@ public class AutoDriveMain extends LinearOpMode2026 {
         follower.update();
         turretConfigurator = new TurretConfigurator(this);
         distanceToHive = new DistanceToHive(posGet);
+        motionCompensator = new LimelightMotionCompensator(posGet, distanceToHive);
+
+        hiveTargeting = new AprilTagClusterTargeting();
+        hiveTargeting.setTiltServo(lla);
+        hiveTargeting.setDistanceToHive(distanceToHive);
+        hiveTargeting.allowedHives.add(isCurrentAllienceRed
+                ? AprilTagClusterTargeting.RED_SCORING
+                : AprilTagClusterTargeting.BLUE_SCORING);
 
         waitForStart();
         long start = System.currentTimeMillis();
-        flywheel.setVelocity(2200 * TICKS_PER_REV / 60.0); // 2400 was really good
-        hood.setPosition(0.2);
         intake.setPower(0);
         lift.setPower(-0.1);
 
-        while (Math.abs(flywheel.getVelocity() - (2100 * TICKS_PER_REV / 60.0)) > 80){
+        double wantedVelocity = 1000;
+
+        while (opModeIsActive() && Math.abs(flywheel.getVelocity() - wantedVelocity) > 80){
+
+            goalDistance = getGoalDistance();
+            wantedVelocity = turretConfigurator.runTurret(goalDistance);
+
             telemetry.addData("Flywheel velocity", flywheel.getVelocity());
-            telemetry.addData("Wanted velocity", (2100 * TICKS_PER_REV / 60.0));
-            if(notBailed) DoTurret();
+            telemetry.addData("Wanted velocity", wantedVelocity);
+            if(notBailed && doTurret) DoTurret();
 
             telemetry.update();
         }
@@ -123,7 +157,10 @@ public class AutoDriveMain extends LinearOpMode2026 {
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
-            telemetry.addData("ty", limelight.getLatestResult().getTy());
+            LLResult latestResult = limelight.getLatestResult();
+            if (latestResult != null) {
+                telemetry.addData("ty", latestResult.getTy());
+            }
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
@@ -133,9 +170,11 @@ public class AutoDriveMain extends LinearOpMode2026 {
                 bail();
             }
 
-            turretConfigurator.runTurret(distanceToHive.GetDistance());
+            double shotDist = (currentSolution != null) ? currentSolution.virtualDistance : distanceToHive.GetDistance();
+            lla.setPosition(LimelightAngle.getAngle(shotDist));
+            turretConfigurator.runTurret(shotDist);
 
-            if (notBailed){
+            if (notBailed & doTurret){
                 DoTurret();
             }
 
@@ -164,10 +203,51 @@ public class AutoDriveMain extends LinearOpMode2026 {
     public Path startToFlower() {
         return Paths.curve(start, path5Control1, path5).heading(Interpolator.piecewise().until(0.01, Interpolator.constant(path5Segment1Heading)).until(0.9361, Interpolator.tangent.reverse()).until(1, Interpolator.linear(path5Segment3Start, path5Segment3End)));
     }
+    double goalDistance;
+    public int waitTimeTillSwitch = 1000;
+    public double previousSeeTime;
+    public double previousDistance;
+
+    public double getGoalDistance(){
+        double limelightDistance = -1;
+        try {
+            limelightDistance = hiveTargeting.getDistanceInches(); // -1 if no target / no 3D / unbelievable
+        } catch (Exception e) {
+            telemetry.addData("Cluster distance error", e.toString());
+        }
+
+        if (limelightDistance > 0){
+            previousSeeTime = System.currentTimeMillis();
+            previousDistance = limelightDistance;
+            return limelightDistance;
+        }
+
+        if (System.currentTimeMillis() - previousSeeTime > waitTimeTillSwitch || previousDistance == 0){
+            return distanceToHive.GetDistance();
+        }else {
+            return previousDistance;
+        }
+    }
+//    public double getGoalDistance(){
+//        double limelightDistance = -1;
+//        try {
+//            limelightDistance = hiveTargeting.getDistanceInches(); // -1 if no target / no 3D / unbelievable
+//        } catch (Exception e) {
+//            telemetry.addData("Cluster distance error", e.toString());
+//        }
+//
+//        boolean lastDistanceFromLimelight = limelightDistance > 0;
+//        return lastDistanceFromLimelight ? limelightDistance : distanceToHive.GetDistance();
+//    }
     public Command shoot(){
         return  sequential(
-            instant(() -> intake.setPower(INTAKE_POWER)),
-            instant(() -> lift.setPower(LIFT_POWER)),
+            instant(() ->
+            {
+                goalDistance = getGoalDistance();
+                turretConfigurator.runTurret(goalDistance);
+                intake.setPower(INTAKE_POWER / 1.4);
+                lift.setPower(LIFT_POWER);
+            }),
             waitMs(1500),
             instant(() -> lift.setPower(-0.1))
         );
@@ -177,41 +257,52 @@ public class AutoDriveMain extends LinearOpMode2026 {
         return Paths.path(Paths.line(point1, start).constant(start));
     }
 
-//    public Command waitForLimelight() {
-//        return run(() -> {
-//            DoTurret();
-//        }).until(() -> {
-//            LLResult result = limelight.getLatestResult();
-//            return result != null && result.isValid();
-//        });
-//    }
-
     public void DoTurret(){
-        // This will turn the turret to the april tags (if it sees it)
+        currentSolution = motionCompensator.calculateSolution(hiveTargeting, turretAimer, limelight);
 
-        double tx = turretAimer.UpdateTxValue(limelight);
+        turretAimer.ChangeAngleSetPosition(currentSolution.compensatedTx, (posGet != null) ? posGet.getVr() : 0);
 
-        turretAimer.ChangeAngleSetPosition(tx, posGet.getVr());
+        double positionChange = MiscUtils.getMotorPositionFromDegrees(currentSolution.compensatedTx, 537.7);
 
-        double positionChange = MiscUtils.getMotorPositionFromDegrees(tx, 537.7);
-
-        telemetry.addLine("tx: " + tx);
+        telemetry.addLine("tx: " + currentSolution.compensatedTx);
         telemetry.addLine("Amount of Position changes: " + positionChange);
 
         turretAimer.CheckPositionAndSetPower(telemetry);
     }
 
     public Command waitForLimelightTx() {
-        // Keeps updating the turret position while waiting
+        final long[] startMS = {0};
         return infinite(this::DoTurret).until(() -> {
-            double tx = turretAimer.UpdateTxValue(limelight);
-            LLResult result = limelight.getLatestResult();
-
             DoTurret();
+            LLResult result = limelight.getLatestResult();
+            double tx = (currentSolution != null) ? currentSolution.compensatedTx : turretAimer.UpdateTxValue(limelight);
+            try {
+                if (hiveTargeting.update(limelight)) {
+                    tx = hiveTargeting.getTx();
+                }
+            } catch (Exception e) {
+                telemetry.addData("Cluster error", e.toString());
+            }
+            // This will turn the turret to the april tags (if it sees it)
 
-            // Ensure the result is valid and tx is within ±0.5 degrees of center
+            tx = turretAimer.UpdateTxValue(limelight);
+
             return result != null && result.isValid() && Math.abs(tx) < 0.5;
         });
+    }
+
+    /** Same as waitForLimelightTx(), but gives up after timeoutMs so a hive that isn't visible can't stall the routine. */
+    public Command waitForLimelightTx(long timeoutMs) {
+        final long[] startMs = {0};
+        return sequential(
+                instant(() -> startMs[0] = System.currentTimeMillis()),
+                infinite(this::DoTurret).until(() -> {
+                    LLResult result = limelight.getLatestResult();
+                    boolean aimed = result != null && result.isValid()
+                            && currentSolution != null && Math.abs(currentSolution.compensatedTx) < 0.5;
+                    return aimed || System.currentTimeMillis() - startMs[0] > timeoutMs;
+                })
+        );
     }
 
     public void bail() {
@@ -219,59 +310,38 @@ public class AutoDriveMain extends LinearOpMode2026 {
         follower.stop();
         Scheduler.schedule(
                 instant(() -> {
+                    turretAimer.SetTargetPosition( MiscUtils.getMotorPositionFromDegrees(-90, 537.7));
+                }),
+                instant(() -> {
                     MovementUtils.autoEndPose = follower.pose();
                 }),
-                follow(follower,park()),
-                instant(() -> {
-                    turretAimer.SetTargetPosition( MiscUtils.getMotorPositionFromDegrees(-90, 537.7));
-                })
+                follow(follower,park())
                 );
         notBailed = false;
     }
 
+    /**
+     * Checks the hive from the corner (point1).
+     * Hive still up  -> drive back to start, shoot, isBackAtStart = true  (then startToFlower).
+     * Hive tipped    -> stay at the corner, isBackAtStart stays false     (then crossField, which starts at point1).
+     */
     public Command goBackIfHiveIsNotDown() {
         return sequential(
-                follow(follower, backToStart()),
-                waitForLimelightTx(),
-                conditional(() -> limelight.getLatestResult().isValid(), shoot(), instant(() -> {isBackAtStart = true;}))
+                waitForLimelightTx(1500),
+                conditional(this::hiveVisible,
+                        sequential(
+                                follow(follower, backToStart()),
+                                waitForLimelightTx(),
+                                shoot(),
+                                instant(() -> {isBackAtStart = true;})
+                        ),
+                        instant(() -> {})
+                )
         );
+    }
 
-
-//        long startTime = System.currentTimeMillis();
-//        int[] validFrames = {0};
-//        boolean[] shouldGoBack = {false};
-//        double timeoutMs = 800.0; // Check for up to 0.8 seconds
-//
-//        // Step 1: Observation phase to check for the April tag stably
-//        Command observation = infinite(() -> {
-//            LLResult result = limelight.getLatestResult();
-//            if (result != null && result.isValid()) {
-//                validFrames[0]++;
-//                telemetry.addData("Valid Tag Frames", validFrames[0]);
-//            }
-//            DoTurret(); // Keep updating turret while looking
-//        }).until(() -> {
-//            if (validFrames[0] >= 7) { // Seen stably for at least 7 frames
-//                shouldGoBack[0] = true;
-//                return true;
-//            }
-//            if (System.currentTimeMillis() - startTime > timeoutMs) {
-//                return true; // Timeout reached without stable detection
-//            }
-//            return false;
-//        });
-//
-//        // Step 2: Sequentially run observation, then conditionally go back and shoot if seen
-//        return sequential(
-//                observation,
-//                conditional(
-//                        () -> shouldGoBack[0],
-//                        sequential(
-//                                follow(follower, backToStart()),
-//                                shoot()
-//                        ),
-//                        instant(() -> {}) // Do nothing if tag wasn't seen, proceed with routine
-//                )
-//        );
+    private boolean hiveVisible() {
+        LLResult result = limelight.getLatestResult();
+        return result != null && result.isValid();
     }
 }

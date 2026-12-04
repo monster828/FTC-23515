@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.BioBuzz;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.Utils.Controls.ControlsTrigger;
 import org.firstinspires.ftc.teamcode.Utils.Controls.GamepadButton;
@@ -35,6 +36,15 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
 
     ControlsTrigger toggleClusterTelem; // created in runOpMode, gamepad1 is still null here
     boolean showClusterTelem = false;
+    boolean liftHighReverse = false;
+
+    public int waitTimeTillSwitch = 1000;
+    public double previousSeeTime;
+    public double previousDistance;
+
+    public double velocityAdjustment;
+
+    double tx = 0;
 
     @Override
     public void runOpMode(){
@@ -45,10 +55,22 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
         distanceToHive = new DistanceToHive(posGet);
         turretConfigurator = new TurretConfigurator(this);
 
+
+        // DELETE THIS LATER
+        posGet.Reset();
+
+
         ControlsTrigger shootTrigger = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.right_bumper));
         ControlsTrigger intakeTrigger = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.cross));
         ControlsTrigger inverseLiftTrigger = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.left_bumper));
         ControlsTrigger resetPositon = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.left_stick_button));
+        ControlsTrigger controlTurret = new ControlsTrigger(new GamepadButton(gamepad2, GamepadButton.GButton.cross));
+        ControlsTrigger opSquare = new ControlsTrigger(new GamepadButton(gamepad2, GamepadButton.GButton.square));
+        boolean doesControlTurret = false;
+
+        ControlsTrigger velocityUp = new ControlsTrigger(new GamepadButton(gamepad2, GamepadButton.GButton.dpad_up));
+        ControlsTrigger velocityDown = new ControlsTrigger(new GamepadButton(gamepad2, GamepadButton.GButton.dpad_down));
+
         toggleClusterTelem = new ControlsTrigger(new GamepadButton(gamepad1, GamepadButton.GButton.triangle));
 
 
@@ -65,12 +87,35 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
         waitForStart();
 
         while (opModeIsActive()){
+            double goalDistance = distanceToHive.GetDistance(); // replaced by Limelight distance below when it sees the hive
             try {
+                telemetry.addData("x", posGet.x());
+                telemetry.addData("y", posGet.y());
+                telemetry.addData("heading", posGet.r());
+
                 teleopMovementUtil.UpdateDrive();
                 telemetry.addLine("--- BioBuzz Teleop ---");
-                DoTurret();
+
+                if (controlTurret.IsTriggered()){
+                    doesControlTurret = !doesControlTurret;
+                }
+
+                if (doesControlTurret){
+                    turretAimer.SetTargetPositionOverrideAllAround((((gamepad2.dpad_right ? 1 : 0) - (gamepad2.dpad_left ? 1 : 0)) * 100) + turret.getCurrentPosition());
+                    turret.setPower(0.7);
+
+                    if (opSquare.IsTriggered()){
+                        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+                        turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                    }
+                }else {
+                    DoTurret(); // also runs hiveTargeting.update()
+                }
+
+                goalDistance = getGoalDistance();
                 telemetry.addLine("--- Turret Configurator ---");
-                turretConfigurator.runTurret(distanceToHive.GetDistance());
+                velocityAdjustment += ((velocityUp.IsTriggered() ? 1 : 0) - (velocityDown.IsTriggered() ? 1 : 0)) * 150;
+                turretConfigurator.runTurret(goalDistance, velocityAdjustment);
 
                 if (gamepad1.right_bumper){
                     startShot = System.currentTimeMillis();
@@ -79,7 +124,16 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
                 if (inverseLiftTrigger.IsButtonPressed()){
                     lift.setPower(-0.2);
                 } else if (!shooting) {
-                    lift.setPower(-0.1);
+
+                    if (isIntakeReversed){
+                        lift.setPower(-0.1);
+                        liftHighReverse = true;
+                    }else {
+                        if (liftHighReverse){
+                            lift.setPower(-1.0);
+                        }
+                    }
+
                 }
                 DoShoot();
 
@@ -87,6 +141,7 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
                     if (isIntakeReversed){
                         isIntakeReversed = false;
                         intake.setPower(-INTAKE_POWER);
+                        lift.setPower(-1.0);
                     }else {
                         isIntakeReversed = true;
                         intake.setPower(INTAKE_POWER);
@@ -100,7 +155,7 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
                     il.setPosition(.611);
                 }
 
-                lla.setPosition(LimelightAngle.getAngle(distanceToHive.GetDistance()));
+                lla.setPosition(LimelightAngle.getAngle(goalDistance));
 
             } catch (Exception e) {
                 // Show what crashed instead of freezing on the init screen
@@ -111,15 +166,49 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
                 }
             }
 
-            telemetry.addData("Distance From Goal: ", distanceToHive.GetDistance());
+            if (gamepad2.left_trigger_pressed){
+                flywheel.setVelocity(-200);
+            }
+
+            telemetry.addData("Distance From Goal: ", goalDistance);
+            telemetry.addData("Distance source: ", lastDistanceFromLimelight ? "Limelight" : "Odometry");
+            telemetry.addData("Odometry distance: ", distanceToHive.GetDistance());
 
             telemetry.update();
-            lla.setPosition(LimelightAngle.getAngle(distanceToHive.GetDistance()));
+            lla.setPosition(LimelightAngle.getAngle(goalDistance));
+        }
+    }
+
+    boolean lastDistanceFromLimelight = false;
+
+    /**
+     * Distance to the hive opening from the Limelight (April tag cluster) when it can see the hive,
+     * otherwise the odometry distance. Call after DoTurret() so hiveTargeting is up to date.
+     */
+    public double getGoalDistance(){
+        double limelightDistance = -1;
+        try {
+            limelightDistance = hiveTargeting.getDistanceInches(); // -1 if no target / no 3D / unbelievable
+        } catch (Exception e) {
+            telemetry.addData("Cluster distance error", e.toString());
+        }
+
+        lastDistanceFromLimelight = limelightDistance > 0;
+        if (lastDistanceFromLimelight){
+            previousSeeTime = System.currentTimeMillis();
+            previousDistance = limelightDistance;
+            return limelightDistance;
+        }
+
+        if (System.currentTimeMillis() - previousSeeTime > waitTimeTillSwitch || previousDistance == 0){
+            return distanceToHive.GetDistance();
+        }else {
+            return previousDistance;
         }
     }
 
     public void DoShoot(){
-        if (startShot != -1 && System.currentTimeMillis() - startShot < 1500){ // This should be 1500 if button is trigger
+        if (startShot != -1 && System.currentTimeMillis() - startShot < 40){ // This should be 1500 if button is trigger
             if (!shooting){
                 shooting = true;
                 lift.setPower(LIFT_POWER);
@@ -127,16 +216,15 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
         }else {
             if (shooting){
                 shooting = false;
-                lift.setPower(0);
+//                lift.setPower(0);
             }
         }
     }
 
 
     public void DoTurret(){
-        // This will turn the turret to the april tags (if it sees it)
 
-        double tx = turretAimer.UpdateTxValue(limelight);
+
 
 // cluster code (wrapped so a bug here can't stop the turret / shooter)
         try {
@@ -146,8 +234,13 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
         } catch (Exception e) {
             telemetry.addData("Cluster error", e.toString());
         }
+        // This will turn the turret to the april tags (if it sees it)
 
-        turretAimer.ChangeAngleSetPosition(tx + (gamepad2.right_trigger > 0.1 ? gamepad2.right_trigger : 0) - (gamepad2.left_trigger > 0.1 ? gamepad2.left_trigger : 0), posGet.getVr());
+         tx = turretAimer.UpdateTxValue(limelight);
+
+
+
+        turretAimer.ChangeAngleSetPosition(tx + (gamepad2.right_trigger > 0.1 ? gamepad2.right_trigger * 10 : 0) - (gamepad2.left_trigger > 0.1 ? gamepad2.left_trigger * 10 : 0), posGet.getVr());
 
         double positionChange = MiscUtils.getMotorPositionFromDegrees(tx, 537.7);
 

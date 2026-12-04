@@ -28,9 +28,11 @@ public class RobotConfig extends LinearOpMode2026 {
         RoSlider turretA = new RoSlider(-18,18,telemetry);
         RoSwitch isRedAlliance = new RoSwitch("Is Red",telemetry);
         RoSwitch isComp = new RoSwitch("Is Competition",telemetry);
+        RoSwitch doShoot = new RoSwitch("Do Shoot",telemetry);
+        RoSwitch limelightDarkMode = new RoSwitch("Limelight Dark Mode",telemetry);
         //Add new UI components here
         tests.add(turretALabel); tests.add(turretA); tests.add(isComp);
-        gui.add(isRedAlliance);
+        gui.add(isRedAlliance); gui.add(doShoot); gui.add(limelightDarkMode);
         File f = new File(path);
         try {
             if (!f.exists()) f.createNewFile();
@@ -48,6 +50,10 @@ public class RobotConfig extends LinearOpMode2026 {
                 isRedAlliance.setOutput(d==0);
                 d = MiscUtils.readConfig(path,(byte) 3);
                 isComp.setOutput(d==0);
+                d = MiscUtils.readConfig(path,(byte) 4);
+                doShoot.setOutput(d==0);
+                d = MiscUtils.readConfig(path,(byte) 5);
+                limelightDarkMode.setOutput(d==0);
             }
         } catch (Exception e) {
             telemetry.update();
@@ -84,6 +90,8 @@ public class RobotConfig extends LinearOpMode2026 {
                 MiscUtils.writeToConfig(path, (byte)1, (byte) ((int) turretA.getOutput()));
                 MiscUtils.writeToConfig(path, (byte)2, (byte) ((boolean) isRedAlliance.getOutput() ? 0 : 1));
                 MiscUtils.writeToConfig(path, (byte)3, (byte) ((boolean) isComp.getOutput() ? 0 : 1));
+                MiscUtils.writeToConfig(path, (byte)4, (byte) ((boolean) doShoot.getOutput() ? 0 : 1));
+                MiscUtils.writeToConfig(path, (byte)5, (byte) ((boolean) limelightDarkMode.getOutput() ? 0 : 1));
             }
         } catch (Exception e) {
             telemetry.update();
