@@ -58,7 +58,10 @@ public class PathfindingTest extends LinearOpMode2026 {
         //PPRPHybrid.lastPose = path1;
         dt.queuePath(startLaunch);
         sleep(50);
-        while(!dt.idle()) {telemetry.addLine("Looooop");}
+        while(!dt.idle()) {
+            //telemetry.addLine("Looooop");
+            //telemetry.update();
+        }
         //while(follower.isBusy()) {}
         //follower.hold(path1);
         //PPRPHybrid.runPath(startLaunch2);

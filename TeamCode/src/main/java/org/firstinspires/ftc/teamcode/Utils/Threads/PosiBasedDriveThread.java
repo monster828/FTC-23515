@@ -33,12 +33,14 @@ public class PosiBasedDriveThread extends Thread {
     public static float rotTolerance = 10;
     public static int lookAhead = 18;
     private boolean last = false;
+    public boolean idle = false;
 
     @Override
     public void run() {
         super.run();
         while(opMode.opModeIsActive()) {
             if(!path.isEmpty()) {
+                idle = false;
                 Position robot = posGet.getPosi();
                 float rD;
                 float angle;
@@ -115,10 +117,12 @@ public class PosiBasedDriveThread extends Thread {
                 if(path.size() > 2) last = false;
             } else {
                 last = false;
+                idle = true;
                 DriveUtils.stop(mot);
                 opMode.telemetry.addLine("IDLE");
             }
             opMode.telemetry.addLine("PBDT is running");
+            opMode.telemetry.update();
         }
     }
 
@@ -157,5 +161,5 @@ public class PosiBasedDriveThread extends Thread {
         last = false;
     }
 
-    public synchronized boolean idle() {return path.isEmpty();}
+    public synchronized boolean idle() {return idle;}
 }

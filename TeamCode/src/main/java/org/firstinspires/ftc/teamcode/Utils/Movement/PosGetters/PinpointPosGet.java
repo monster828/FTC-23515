@@ -16,19 +16,7 @@ public class PinpointPosGet extends PositionGetter {
     //private RobotOdoSetup setup = RobotOdoSetup.PINPOINT2026;
 
     public PinpointPosGet(GoBildaPinpointDriver _pinpoint) {
-        this._pinpoint = _pinpoint;
-        _pinpoint.setEncoderResolution(Constants.localizerConfig.podType.get());
-        _pinpoint.setEncoderDirections(Constants.localizerConfig.xPodDirection.get(),
-                Constants.localizerConfig.yPodDirection.get());
-
-        _pinpoint.setOffsets(Constants.localizerConfig.yPodOffset.get(),
-                Constants.localizerConfig.xPodOffset.get(),
-                Constants.localizerConfig.offsetUnits.get());
-
-        _pinpoint.resetPosAndIMU();
-
-        _timeOfLastUpdate = System.currentTimeMillis();
-        setup = RobotOdoSetup.PINPOINT2026;
+        this(_pinpoint,RobotOdoSetup.PINPOINT2026);
     }
 
     public PinpointPosGet(GoBildaPinpointDriver _pinpoint, RobotOdoSetup setup) {
