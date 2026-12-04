@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Utils.Shooting;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Utils.MiscUtils;
 import org.firstinspires.ftc.teamcode.Utils.Movement.PosGetters.PositionGetter;
 
@@ -18,6 +19,14 @@ public class TurretPinpoint {
     PositionGetter posGet;
 
     DcMotorEx turret;
+
+    Telemetry telemetry;
+
+    public TurretPinpoint(PositionGetter positionGetter, DcMotorEx turretMotor, Telemetry telemetry){
+        this(positionGetter,turretMotor);
+
+        this.telemetry = telemetry;
+    }
 
     public TurretPinpoint(PositionGetter positionGetter, DcMotorEx turretMotor){ // ADD OFFSET
         posGet = positionGetter;
@@ -45,11 +54,9 @@ public class TurretPinpoint {
         turret.setTargetPosition((int) turretTargetPosition);
 
         turret.setPower(Math.max(0.7, Math.abs(turret.getCurrentPosition() - turretTargetPosition)) / 500);
+
+        if (telemetry != null){
+            telemetry.addData("Turret Target Position", turretTargetPosition);
+        }
     }
-
-
-
-
-
-
 }

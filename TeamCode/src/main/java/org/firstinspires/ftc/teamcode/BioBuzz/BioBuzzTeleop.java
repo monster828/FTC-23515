@@ -58,7 +58,7 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
         distanceToHive = new DistanceToHive(posGet);
         turretConfigurator = new TurretConfigurator(this);
 
-        turretPinpoint = new TurretPinpoint(posGet, turret);
+        turretPinpoint = new TurretPinpoint(posGet, turret, telemetry);
 
 
         // DELETE THIS LATER
