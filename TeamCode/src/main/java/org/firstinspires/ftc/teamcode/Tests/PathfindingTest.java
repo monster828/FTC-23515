@@ -58,7 +58,10 @@ public class PathfindingTest extends LinearOpMode2026 {
         //PPRPHybrid.lastPose = path1;
         dt.queuePath(startLaunch);
         sleep(50);
-        while(!dt.idle()) {telemetry.addLine("Looooop");}
+        while(!dt.idle()) {
+            //telemetry.addLine("Looooop");
+            //telemetry.update();
+        }
         //while(follower.isBusy()) {}
         //follower.hold(path1);
         //PPRPHybrid.runPath(startLaunch2);
@@ -93,7 +96,9 @@ public class PathfindingTest extends LinearOpMode2026 {
                         y
                 );
                 //telemetry.addData("Current pos",PPRPHybrid.lastPose.toString());
-                telemetry.addData("Target pos", x+","+y);
+                threadTelemetry.addData(this,"Target pos", x+","+y);
+                threadTelemetry.update(this);
+                //telemetry.addData("Target pos", x+","+y);
                 Pathfinder.saveI(1,50,"PathfinderTest"+runs);
                 dt.queuePath(Pathfinder.pos.toArray(new Position[0]));
                 if(Pathfinder.pos.size() < 2) continue;

@@ -46,6 +46,8 @@ public abstract class LinearOpMode2026 extends LinearOpMode {
     public LimelightBallDetection ballDetection;
     public Follower follower;
 
+    public ThreadSafeTelemetry threadTelemetry = new ThreadSafeTelemetry(telemetry);
+
     // public IMU imu;
 
     public DcMotorEx flywheel, lift, intake;
