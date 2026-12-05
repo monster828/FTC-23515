@@ -13,8 +13,11 @@ public class TurretPinpoint {
 
     // THESE ARE NOT ACTUAL VALUES
     // x , y
-    double[] goalPositionTipped = {0,0};
-    double[] goalPositionUp = {0,0};
+    double[] goalPositionTipped = {57.5,88.6};
+    double[] goalPositionUp = {57.5,52.5};
+
+    public double baseTranslationTimeAhead = 0.23; // For X/Y field-relative prediction
+    public double baseRotationTimeAhead = 0.2;    // For robot heading rotation compensation
 
     PositionGetter posGet;
 
@@ -22,18 +25,20 @@ public class TurretPinpoint {
 
     Telemetry telemetry;
 
-    public double timeAhead = 0.2; // In seconds
+    //public double timeAhead = 0.23; // In seconds
 
     double xPositionWithVelocity = 0;
     double yPositionWithVelocity = 0;
 
     double turretVelocity = 0;
+    private long lastLoopTime = 0;
+    private double estimatedDt = 0.020;
 
     public TurretPinpoint(PositionGetter positionGetter, DcMotorEx turretMotor, Telemetry telemetry){
         this(positionGetter,turretMotor);
 
         this.telemetry = telemetry;
-        UpdatePositionWithVelocity();
+        UpdatePositionWithVelocity(0);
     }
 
     public TurretPinpoint(PositionGetter positionGetter, DcMotorEx turretMotor){ // ADD OFFSET
@@ -44,13 +49,35 @@ public class TurretPinpoint {
     double range = maxPosition - minPosition;
 
     public void DoTurret(){
-        UpdatePositionWithVelocity();
+        long currentTime = System.currentTimeMillis(); // Or your own timer
+        if (lastLoopTime != 0) {
+            estimatedDt = (double) (currentTime - lastLoopTime) / 1000;
+        }
+        lastLoopTime = currentTime;
+
+        estimatedDt = Math.max(0.005, Math.min(estimatedDt, 0.100));
+
+        // If your motor/hub takes roughly 2 fixed loop cycles to process a command:
+        double hardwareLatencyBuffer = estimatedDt * 2.0;
+
+        // Combine with your base tuning parameter
+        double dynamicTranslationTimeAhead = baseTranslationTimeAhead + hardwareLatencyBuffer;
+        double dynamicRotationTimeAhead = baseRotationTimeAhead + hardwareLatencyBuffer;
+
+        UpdatePositionWithVelocity(dynamicTranslationTimeAhead);
 
         double rotation = posGet.r();
         double rotationVelocity = posGet.getVr();
-        double rotationVelocityCompensation = rotationVelocity * timeAhead;
+        double rotationVelocityCompensation = rotationVelocity * dynamicRotationTimeAhead;
 
-        double[] goalPosition = goalPositionTipped; // Update to toggle
+        double yPosition = posGet.y();
+        double[] goalPosition;
+        if (yPosition > goalPositionUp[1] && yPosition < goalPositionTipped[1]){
+            goalPosition = new double[] {57.5, 72};
+        }else {
+            goalPosition = yPosition > 72 ? goalPositionTipped : goalPositionUp; // Update to toggle
+        }
+
         double disX = goalPosition[0] - xPositionWithVelocity;
         double disY = goalPosition[1] - yPositionWithVelocity;
 
@@ -80,18 +107,18 @@ public class TurretPinpoint {
         }
     }
 
-    private void UpdatePositionWithVelocity(){
+    private void UpdatePositionWithVelocity(double dynamicTranslationTimeAhead){
         double yPosition = posGet.y();
         double xPosition = posGet.x();
 
         float[] velocity = posGet.getVxVy();
 
-        xPositionWithVelocity = xPosition + velocity[0] * timeAhead;
-        yPositionWithVelocity = yPosition + velocity[1] * timeAhead;
+        xPositionWithVelocity = xPosition + (velocity[0] * dynamicTranslationTimeAhead);
+        yPositionWithVelocity = yPosition + (velocity[1] * dynamicTranslationTimeAhead);
     }
 
     public double GetTurretVelocity(int wantedPosition, int currentPosition){
         int positionDistance = Math.abs(wantedPosition - currentPosition);
-        return Math.min(100, Math.max(2700, positionDistance * 8));
+        return Math.max(100, Math.min(3000, positionDistance * 8));
     }
 }
