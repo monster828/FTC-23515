@@ -500,7 +500,7 @@ public class MiscUtils {
     }
 
     public static double getDegreesFromMotor(double currentPosition, double countsPerRevolution){
-        return (currentPosition / countsPerRevolution) * 360 * 43 / 14;
+        return (currentPosition / countsPerRevolution) * 360 * 14 / 43;
     }
 
     public static double getMotorPositionFromDegrees(double degrees, double countsPerRevolution){

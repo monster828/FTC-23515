@@ -22,10 +22,18 @@ public class TurretPinpoint {
 
     Telemetry telemetry;
 
+    public double timeAhead = 0.2; // In seconds
+
+    double xPositionWithVelocity = 0;
+    double yPositionWithVelocity = 0;
+
+    double turretVelocity = 0;
+
     public TurretPinpoint(PositionGetter positionGetter, DcMotorEx turretMotor, Telemetry telemetry){
         this(positionGetter,turretMotor);
 
         this.telemetry = telemetry;
+        UpdatePositionWithVelocity();
     }
 
     public TurretPinpoint(PositionGetter positionGetter, DcMotorEx turretMotor){ // ADD OFFSET
@@ -36,16 +44,21 @@ public class TurretPinpoint {
     double range = maxPosition - minPosition;
 
     public void DoTurret(){
-        double yPosition = posGet.y();
-        double xPosition = posGet.x();
+        UpdatePositionWithVelocity();
+
         double rotation = posGet.r();
+        double rotationVelocity = posGet.getVr();
+        double rotationVelocityCompensation = rotationVelocity * timeAhead;
 
         double[] goalPosition = goalPositionTipped; // Update to toggle
-        double disX = goalPosition[0] - xPosition;
-        double disY = goalPosition[1] - yPosition;
+        double disX = goalPosition[0] - xPositionWithVelocity;
+        double disY = goalPosition[1] - yPositionWithVelocity;
+
         double angle = Math.toDegrees(Math.atan2(disX,disY));
 
-        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(angle - rotation, 537.7);
+        double relativeAngle = angle - rotation - rotationVelocityCompensation;
+
+        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(relativeAngle, 537.7);
 
         if (turretTargetPosition > maxPosition || turretTargetPosition < minPosition) {
             turretTargetPosition = minPosition + ((turretTargetPosition - minPosition) % range + range) % range;
@@ -53,10 +66,32 @@ public class TurretPinpoint {
 
         turret.setTargetPosition((int) turretTargetPosition);
 
-        turret.setPower(Math.max(0.7, Math.abs(turret.getCurrentPosition() - turretTargetPosition)) / 500);
+       // turret.setPower(Math.max(0.7, Math.abs(turret.getCurrentPosition() - turretTargetPosition)) / 500);
+        double velocity = GetTurretVelocity((int) turretTargetPosition, turret.getCurrentPosition());
+        turret.setVelocity(velocity);
 
         if (telemetry != null){
             telemetry.addData("Turret Target Position", turretTargetPosition);
+            telemetry.addData("Global Angle to Goal", angle);
+            telemetry.addData("Robot Heading", rotation);
+            telemetry.addData("SimX", xPositionWithVelocity);
+            telemetry.addData("SimY", yPositionWithVelocity);
+            telemetry.addData("Turret Velocity", velocity);
         }
+    }
+
+    private void UpdatePositionWithVelocity(){
+        double yPosition = posGet.y();
+        double xPosition = posGet.x();
+
+        float[] velocity = posGet.getVxVy();
+
+        xPositionWithVelocity = xPosition + velocity[0] * timeAhead;
+        yPositionWithVelocity = yPosition + velocity[1] * timeAhead;
+    }
+
+    public double GetTurretVelocity(int wantedPosition, int currentPosition){
+        int positionDistance = Math.abs(wantedPosition - currentPosition);
+        return Math.min(100, Math.max(2700, positionDistance * 8));
     }
 }
