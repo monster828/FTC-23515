@@ -6,9 +6,12 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.NueralNetworks.Classes.BallsTargetingSystem;
 import org.firstinspires.ftc.teamcode.NueralNetworks.Classes.NNFileReader;
 import org.firstinspires.ftc.teamcode.NueralNetworks.Classes.Network;
+import org.firstinspires.ftc.teamcode.Utils.Detection.LimelightBallDetection;
 import org.firstinspires.ftc.teamcode.Utils.LinearOpMode2026;
 import org.firstinspires.ftc.teamcode.Utils.MiscUtils;
+import org.firstinspires.ftc.teamcode.Utils.Movement.Pathfinder;
 import org.firstinspires.ftc.teamcode.Utils.Threads.FollowerThread;
+import org.firstinspires.ftc.teamcode.Utils.Threads.PosiBasedDriveThread;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,16 +26,22 @@ public class AutoAuto {
     FollowerThread fT;
     ArrayList<BallsTargetingSystem.Ball> balls = new ArrayList<>();
     long oTime = System.currentTimeMillis();
+    PosiBasedDriveThread dt;
+    LimelightBallDetection ballDetect;
 
     public AutoAuto(LinearOpMode2026 op, String network) {
         opMode = op;
         BallsTargetingSystem.setup();
 //        nn = NNFileReader.readC(network);
-        fT = new FollowerThread(op,op.follower);
+        //fT = new FollowerThread(op,op.follower);
+        dt = new PosiBasedDriveThread(op);
+        Pathfinder.compileDefaultObstaclesLC(13);
+        ballDetect = new LimelightBallDetection(op.limelight);
     }
 
     public void init() {
-        fT.start();
+        //fT.start();
+        dt.start();
         active = true;
     }
 
@@ -50,7 +59,17 @@ public class AutoAuto {
                     opMode.lla.setPosition(0.5);
                     opMode.turret.setTargetPosition((int) MiscUtils.getMotorPositionFromDegrees(-20,opMode.TICKS_PER_REV));
                 } else {
-                    opMode.turret.setTargetPosition((int) MiscUtils.getMotorPositionFromDegrees(-20+(tick/300.0f),opMode.TICKS_PER_REV));
+                    opMode.turret.setTargetPosition((int) MiscUtils.getMotorPositionFromDegrees(-20+(tick/37.5f),opMode.TICKS_PER_REV));
+                }
+                BallsTargetingSystem.Ball[] balls0 = ballDetect.DetectBalls(tem, false);
+                for(int i = 0 ; i < balls0.length; i++) {
+                    if(!balls.contains(balls0[i])) {
+                        balls.add(balls0[i]);
+                    }
+                }
+                if(tick > 1500) {
+                    status = Status.COLLECTING;
+                    balls = GetNetworkOrderOfBalls(balls,4);
                 }
                 break;
             }
@@ -74,7 +93,8 @@ public class AutoAuto {
     }
 
     public void stop() {
-        fT.interrupt();
+        //fT.interrupt();
+        dt.interrupt();
         active = false;
     }
 
@@ -86,7 +106,7 @@ public class AutoAuto {
         SHOOTING
     }
 
-    public ArrayList<BallsTargetingSystem.Ball> GetNetworkOrderOfBalls(ArrayList<BallsTargetingSystem.Ball> ballsInput, int maxBallsOutput){
+    public static ArrayList<BallsTargetingSystem.Ball> GetNetworkOrderOfBalls(ArrayList<BallsTargetingSystem.Ball> ballsInput, int maxBallsOutput){
         ArrayList<BallsTargetingSystem.Ball> ordered = new ArrayList<>();
 
         int i = 0;

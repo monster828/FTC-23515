@@ -21,12 +21,6 @@ import java.util.Random;
 @TeleOp
 public class PathfindingTest extends LinearOpMode2026 {
 
-    public Follower follower;
-    private final PoseFactory poseFactory = PoseFactory.degrees();
-
-    private final Pose start = poseFactory.of(9, 9, 90);
-    private final Pose path1 = poseFactory.of(13, 13, 90);
-
     /*
     * The reason why pedro pathing isn't working is that you don't call follower.update() every loop.
      */
@@ -39,7 +33,7 @@ public class PathfindingTest extends LinearOpMode2026 {
         //posGet.setSetup(RobotOdoSetup.PINPOINTSTARTER2026);
         Random random = new Random();
         PosiBasedDriveThread dt = new PosiBasedDriveThread(this);
-        Pathfinder.compileDefaultObstaclesLC(11);
+        Pathfinder.compileDefaultObstaclesLC(13);
         MatrixDrawer.fillSquare(Pathfinder.obstacle,38,0,120,72,true);
         posGet.setOffset(9,9);
         waitForStart();
@@ -49,16 +43,19 @@ public class PathfindingTest extends LinearOpMode2026 {
                 new Position(10,10,0),
                 new Position(11,11,0),
                 new Position(12,12,0),
-                new Position(13,13,0)
+                new Position(13,13,0),
+                new Position(14,14,0),
+                new Position(15,15,0)
         };
         dt.queuePath(startLaunch);
-        sleep(50);
+        sleep(500);
         while(!dt.idle()) {
         }
 
         int runs = 0;
 
         while(opModeIsActive()) {
+            if(Pathfinder.obstacle[(int) posGet.getPosi().x()][(int) posGet.getPosi().y()]) continue;
             int x = -1; int y = -1;
             for(int i = 0; i < 30; i++) {
                 int x0 = random.nextInt(120)+10;

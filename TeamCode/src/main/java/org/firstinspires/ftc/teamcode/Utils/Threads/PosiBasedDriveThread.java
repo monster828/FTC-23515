@@ -31,7 +31,7 @@ public class PosiBasedDriveThread extends Thread {
 
     public static float tolerance = 2;
     public static float rotTolerance = 10;
-    public static int lookAhead = 18;
+    public static int lookAhead = 5;
     private boolean last = false;
     public boolean idle = false;
 
@@ -81,7 +81,8 @@ public class PosiBasedDriveThread extends Thread {
                     m = path.get(0).getDistTo(robot);
                 }
                 float p2 = 0;
-                if(transP > 0) p2 = MiscUtils.Clamp(transP*(m/5),0.15f,transP);
+                //if(transP > 0)
+                    p2 = MiscUtils.Clamp(transP*(m/5),0.1f,transP);
                 opMode.threadTelemetry.addData(this,"Power", String.valueOf(p2));
                 opMode.threadTelemetry.addData(this,"Angle", String.valueOf(angle));
                 opMode.threadTelemetry.addData(this,"rP", String.valueOf(rP));
@@ -89,8 +90,8 @@ public class PosiBasedDriveThread extends Thread {
                 opMode.threadTelemetry.addData(this,"last", String.valueOf(last));
                 opMode.threadTelemetry.addData(this,"Points remaining", String.valueOf(path.size()));
 
-                DriveUtils.setBiases(1,2f,1);
-                DriveUtils.FieldDriveThing((float)Math.sin(angle)*p2,(float)Math.cos(angle)*p2,rP,0.7f, (float) Math.toRadians(robot.r()),mot);
+                DriveUtils.setBiases(1,1,1);
+                DriveUtils.FieldDriveThing((float)Math.sin(angle)*p2,(float)Math.cos(angle)*p2,rP,0.8f, (float) Math.toRadians(robot.r()),mot);
 
                 //check if the robot has passed the target point
                 int i = 1;

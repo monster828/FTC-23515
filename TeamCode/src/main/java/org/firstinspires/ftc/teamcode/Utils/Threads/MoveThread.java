@@ -101,7 +101,7 @@ public class MoveThread extends Thread {
                         transP = MiscUtils.Clamp(transP,0.15f,1);
                     }
 
-                    float antiJ = positions[posNum].getType() > 0 ? antiJERK : 0;
+                    float antiJ = positions[posNum].getType() > 0 ? antiJERK : 1;
 
                     float p2 = MiscUtils.Clamp((transP/antiJ)*positions[posNum].getDistTo(p),0.2f,transP);
                     DriveUtils.FieldDriveThing((float)Math.sin(angle)*p2,(float)Math.cos(angle)*p2,rP,tP, (float) Math.toRadians(p.r()),mot);
