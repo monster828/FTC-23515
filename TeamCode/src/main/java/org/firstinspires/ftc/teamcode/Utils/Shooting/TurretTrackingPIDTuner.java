@@ -76,19 +76,20 @@ public class TurretTrackingPIDTuner extends LinearOpMode2026 {
             loss = (float) getLoss(P, I, D);
         }
 
-        while (opModeIsActive()) {
+        // Automated Tuning Loop
+        while (opModeIsActive() && adjust > 0.1f) {
             if (done == null && P > 0) {
                 double nP = P;
 
                 double tLoss = getLoss(P / (adjust + 1), I, D);
-                printTestTem(P / (adjust + 1), I, D, tLoss);
+                printTestTem(P / (adjust + 1), I, D, tLoss, "Tuning P");
                 if (tLoss < loss) {
                     nP = P / (adjust + 1);
                     loss = (float) tLoss;
                 }
 
                 tLoss = getLoss(P * (adjust + 1), I, D);
-                printTestTem(P * (adjust + 1), I, D, tLoss);
+                printTestTem(P * (adjust + 1), I, D, tLoss, "Tuning P");
                 if (tLoss < loss) {
                     nP = P * (adjust + 1);
                     loss = (float) tLoss;
@@ -102,14 +103,14 @@ public class TurretTrackingPIDTuner extends LinearOpMode2026 {
                 double nI = I;
 
                 double tLoss = getLoss(P, I / (adjust + 1), D);
-                printTestTem(P, I / (adjust + 1), D, tLoss);
+                printTestTem(P, I / (adjust + 1), D, tLoss, "Tuning I");
                 if (tLoss < loss) {
                     nI = I / (adjust + 1);
                     loss = (float) tLoss;
                 }
 
                 tLoss = getLoss(P, I * (adjust + 1), D);
-                printTestTem(P, I * (adjust + 1), D, tLoss);
+                printTestTem(P, I * (adjust + 1), D, tLoss, "Tuning I");
                 if (tLoss < loss) {
                     nI = I * (adjust + 1);
                     loss = (float) tLoss;
@@ -123,14 +124,14 @@ public class TurretTrackingPIDTuner extends LinearOpMode2026 {
                 double nD = D;
 
                 double tLoss = getLoss(P, I, D / (adjust + 1));
-                printTestTem(P, I, D / (adjust + 1), tLoss);
+                printTestTem(P, I, D / (adjust + 1), tLoss, "Tuning D");
                 if (tLoss < loss) {
                     nD = D / (adjust + 1);
                     loss = (float) tLoss;
                 }
 
                 tLoss = getLoss(P, I, D * (adjust + 1));
-                printTestTem(P, I, D * (adjust + 1), tLoss);
+                printTestTem(P, I, D * (adjust + 1), tLoss, "Tuning D");
                 if (tLoss < loss) {
                     nD = D * (adjust + 1);
                     loss = (float) tLoss;
@@ -140,6 +141,55 @@ public class TurretTrackingPIDTuner extends LinearOpMode2026 {
             }
             done = null;
             adjust /= 1.5f;
+        }
+
+        // Save final tuned values
+        save();
+
+        // Manual Control / Live Testing Phase
+        // Use Gamepad to test the tuned PID loop interactively
+        double manualTargetDegrees = 0.0;
+        integralSum = 0;
+        lastError = 0;
+        long prevTime = System.nanoTime();
+
+        while (opModeIsActive()) {
+            // Map Gamepad 1 Left Stick X to a target angle range (e.g., -180 to 180 degrees)
+            // Or use D-pad for quick preset angles
+            if (gamepad1.dpad_left) manualTargetDegrees = 0.0;
+            else if (gamepad1.dpad_up) manualTargetDegrees = 90.0;
+            else if (gamepad1.dpad_right) manualTargetDegrees = 180.0;
+            else if (gamepad1.dpad_down) manualTargetDegrees = 45.0;
+            else {
+                // Continuous adjustment with joystick
+                manualTargetDegrees += gamepad1.left_stick_x * 2.0;
+            }
+
+            double currentDegrees = MiscUtils.getDegreesFromMotor(turret.getCurrentPosition(), countsPerRev);
+            double error = manualTargetDegrees - currentDegrees;
+
+            long now = System.nanoTime();
+            double dt = (now - prevTime) / 1_000_000_000.0;
+            prevTime = now;
+
+            if (dt > 0) {
+                integralSum += error * dt;
+                double derivative = (error - lastError) / dt;
+                double power = (P * error) + (I * integralSum) + (D * derivative);
+
+                turret.setPower(power);
+            }
+            lastError = error;
+
+            // Telemetry for Manual Control
+            telemetry.addLine("=== MANUAL PID TEST MODE ===");
+            telemetry.addData("Tuned P", P);
+            telemetry.addData("Tuned I", I);
+            telemetry.addData("Tuned D", D);
+            telemetry.addData("Target Degrees", manualTargetDegrees);
+            telemetry.addData("Current Degrees", currentDegrees);
+            telemetry.addData("Error", error);
+            telemetry.update();
         }
     }
 
@@ -188,8 +238,8 @@ public class TurretTrackingPIDTuner extends LinearOpMode2026 {
         MiscUtils.writeFile(path, s.getBytes());
     }
 
-    public void printTestTem(double testP, double testI, double testD, double currentLoss) {
-        telemetry.addLine("Testing Turret PID:");
+    public void printTestTem(double testP, double testI, double testD, double currentLoss, String status) {
+        telemetry.addLine("Turret PID Tuner - " + status);
         telemetry.addData("P", testP);
         telemetry.addData("I", testI);
         telemetry.addData("D", testD);

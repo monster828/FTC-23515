@@ -175,13 +175,19 @@ public class BallsTargetingSystem {
         return orderOfCollection;
     }
 
-    public static String predict(double[] inputs){
+    public static String predictWithString(double[] inputs){
         double[] outputs = network.predict(inputs);
 
         int predictedBall = MiscUtils.getIndexOfMax(outputs);
 
         return "Predicted ball: " + predictedBall + "\n Ouputs: " + Arrays.toString(outputs);
         // telemetry.addLine("PREDICTED BALL: " + predictedBall);
+    }
+
+    public static int predict(double[] inputs){
+        double[] outputs = network.predict(inputs);
+
+        return MiscUtils.getIndexOfMax(outputs);
     }
 
     public static double[] getInputs(Ball[] balls){

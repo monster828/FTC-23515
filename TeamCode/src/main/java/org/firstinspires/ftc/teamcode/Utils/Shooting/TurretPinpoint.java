@@ -13,11 +13,11 @@ public class TurretPinpoint {
 
     // THESE ARE NOT ACTUAL VALUES
     // x , y
-    double[] goalPositionTipped = {57.5,88.6};
-    double[] goalPositionUp = {57.5,52.5};
+    double[] goalPositionTipped = {57.5,89.6};
+    double[] goalPositionUp = {57.5,51.5};
 
-    public double baseTranslationTimeAhead = 0.23; // For X/Y field-relative prediction
-    public double baseRotationTimeAhead = 0.2;    // For robot heading rotation compensation
+    public double baseTranslationTimeAhead = 0.26; // For X/Y field-relative prediction
+    public double baseRotationTimeAhead = 0.15;    // For robot heading rotation compensation
 
     PositionGetter posGet;
 
@@ -83,7 +83,7 @@ public class TurretPinpoint {
 
         double angle = Math.toDegrees(Math.atan2(disX,disY));
 
-        double relativeAngle = angle - rotation - rotationVelocityCompensation;
+        double relativeAngle = angle - rotation + rotationVelocityCompensation;
 
         double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(relativeAngle, 537.7);
 

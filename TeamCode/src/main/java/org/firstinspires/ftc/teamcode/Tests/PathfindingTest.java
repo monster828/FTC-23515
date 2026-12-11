@@ -27,6 +27,10 @@ public class PathfindingTest extends LinearOpMode2026 {
     private final Pose start = poseFactory.of(9, 9, 90);
     private final Pose path1 = poseFactory.of(13, 13, 90);
 
+    /*
+    * The reason why pedro pathing isn't working is that you don't call follower.update() every loop.
+     */
+
     @Override
     public void runOpMode() throws InterruptedException {
         config();
