@@ -69,6 +69,8 @@ public class PathfindingTest extends LinearOpMode2026 {
                     break;
                 }
             }
+            threadTelemetry.addData(this,"X", String.valueOf(x));
+            threadTelemetry.update(this);
             if(x > 0) {
                 Pathfinder.pathfind(
                         (int) posGet.getPosi().x(),

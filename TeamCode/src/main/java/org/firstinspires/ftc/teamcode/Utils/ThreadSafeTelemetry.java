@@ -16,7 +16,7 @@ public class ThreadSafeTelemetry {
         this.tem = tem;
     }
 
-    public void addData(Object from, String label, String data) {
+    public synchronized void addData(Object from, String label, String data) {
         if(labels.contains(label)) {
             int i = labels.indexOf(label);
             this.data.set(i,data);
@@ -30,7 +30,7 @@ public class ThreadSafeTelemetry {
         }
         printTem();
     }
-    public void addLine(Object from, String line) {
+    public synchronized void addLine(Object from, String line) {
         this.from.add(from);
         labels.add(null);
         this.data.add(line);
@@ -38,7 +38,7 @@ public class ThreadSafeTelemetry {
         printTem();
     }
 
-    private void printTem() {
+    private synchronized void printTem() {
         for(int i = 0; i < labels.size(); i++) {
             if(labels == null) {
                 tem.addLine(data.get(i));
@@ -50,7 +50,7 @@ public class ThreadSafeTelemetry {
         tem.update();
     }
 
-    public void update(Object from) {
+    public synchronized void update(Object from) {
         for(int i = 0; i < labels.size(); i++) {
             if(this.from.get(i) == from && !fresh.get(i)) {
                 labels.remove(i);
@@ -61,7 +61,7 @@ public class ThreadSafeTelemetry {
         }
         printTem();
     }
-    public void clear(Object from) {
+    public synchronized void clear(Object from) {
         for(int i = 0; i < labels.size(); i++) {
             if(this.from.get(i) == from) {
                 labels.remove(i);
