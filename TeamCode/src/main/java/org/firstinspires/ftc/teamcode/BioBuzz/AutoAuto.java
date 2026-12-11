@@ -26,6 +26,7 @@ public class AutoAuto {
 
     public AutoAuto(LinearOpMode2026 op, String network) {
         opMode = op;
+        BallsTargetingSystem.setup();
 //        nn = NNFileReader.readC(network);
         fT = new FollowerThread(op,op.follower);
     }
