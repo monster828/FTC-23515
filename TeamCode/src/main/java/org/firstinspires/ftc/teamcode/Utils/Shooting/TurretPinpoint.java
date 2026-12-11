@@ -123,4 +123,12 @@ public class TurretPinpoint {
         int positionDistance = Math.abs(wantedPosition - currentPosition);
         return Math.max(100, Math.min(3000, positionDistance * 8));
     }
+
+    public void UpdateBaseTranslationTimeAhead(int value){
+        baseTranslationTimeAhead = value;
+    }
+
+    public void UpdateBaseRotationTimeAhead(int value){
+        baseRotationTimeAhead = value;
+    }
 }
