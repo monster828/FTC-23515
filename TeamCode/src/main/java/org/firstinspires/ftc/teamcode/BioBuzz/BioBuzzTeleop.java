@@ -117,7 +117,7 @@ public class BioBuzzTeleop extends LinearOpMode2026 {
                     DoTurret(); // also runs hiveTargeting.update()
                 }
 
-                goalDistance = getGoalDistance();
+                // goalDistance = getGoalDistance();
                 telemetry.addLine("--- Turret Configurator ---");
                 velocityAdjustment += ((velocityUp.IsTriggered() ? 1 : 0) - (velocityDown.IsTriggered() ? 1 : 0)) * 150;
                 turretConfigurator.runTurret(goalDistance, velocityAdjustment);

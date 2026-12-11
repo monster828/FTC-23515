@@ -66,7 +66,7 @@ public class THE_ULTIMATE_BALL_DETECTION extends LinearOpMode2026 {
                 // limelight.updateRobotOrientation(robotYaw);
                 BallsTargetingSystem.Ball[] detectBalls = limelightBallDetection.DetectBalls(telemetry, true);
 
-                String predicted = BallsTargetingSystem.predict(BallsTargetingSystem.getInputs(detectBalls));
+                String predicted = BallsTargetingSystem.predictWithString(BallsTargetingSystem.getInputs(detectBalls));
 
                 telemetry.addLine(predicted);
 

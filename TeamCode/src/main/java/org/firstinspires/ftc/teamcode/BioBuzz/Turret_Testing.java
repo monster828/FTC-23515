@@ -111,7 +111,7 @@ public class Turret_Testing extends LinearOpMode2026 {
                 telemetry.addLine("Hood Tuning");
                 telemetry.addData("Increment Value ", servoIncrements[selectedIncrement]);
 
-            } else { //Camera
+            }else { //Camera
                 if (dpadUp && !lastDpadUp) {
                     cameraAngle = Math.min(cameraAngle + servoIncrements[selectedIncrement], 0.69);
                 }
