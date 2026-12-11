@@ -80,7 +80,7 @@ public abstract class LinearOpMode2026 extends LinearOpMode {
         PPRPHybrid.tem = telemetry;
 
         Random random = new Random();
-        boolean doMessage = random.nextFloat() > 0.9;
+        boolean doMessage = random.nextFloat() > 0.8;
 
         try {
             isCurrentAllienceRed = MiscUtils.readConfig(configPath, (byte) 2) == 0;

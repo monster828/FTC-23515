@@ -11,10 +11,9 @@ import org.firstinspires.ftc.teamcode.Utils.MiscUtils;
 import org.firstinspires.ftc.teamcode.Utils.Threads.FollowerThread;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class AutoAuto {
-
-    Network nn;
     public static Telemetry tem;
     LinearOpMode2026 opMode;
     Status status = Status.SEARCHING;
@@ -27,7 +26,7 @@ public class AutoAuto {
 
     public AutoAuto(LinearOpMode2026 op, String network) {
         opMode = op;
-        nn = NNFileReader.readC(network);
+//        nn = NNFileReader.readC(network);
         fT = new FollowerThread(op,op.follower);
     }
 
@@ -84,5 +83,19 @@ public class AutoAuto {
         TERMINAL,
         RETURNING,
         SHOOTING
+    }
+
+    public ArrayList<BallsTargetingSystem.Ball> GetNetworkOrderOfBalls(ArrayList<BallsTargetingSystem.Ball> ballsInput, int maxBallsOutput){
+        ArrayList<BallsTargetingSystem.Ball> ordered = new ArrayList<>();
+
+        int i = 0;
+        while (i < maxBallsOutput && ballsInput.size() != ordered.size()){
+            double[] input = BallsTargetingSystem.getInputs((BallsTargetingSystem.Ball[]) ballsInput.toArray());
+            int predicted = BallsTargetingSystem.predict(input);
+            ordered.add(ballsInput.get(predicted));
+            ballsInput.remove(predicted);
+        }
+
+        return ordered;
     }
 }

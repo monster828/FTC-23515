@@ -16,8 +16,8 @@ public class TurretPinpoint {
     double[] goalPositionTipped = {57.5,89.6};
     double[] goalPositionUp = {57.5,51.5};
 
-    public double baseTranslationTimeAhead = 0.26; // For X/Y field-relative prediction
-    public double baseRotationTimeAhead = 0.15;    // For robot heading rotation compensation
+    public double baseTranslationTimeAhead = 0.2; // For X/Y field-relative prediction
+    public double baseRotationTimeAhead = 0.2;    // For robot heading rotation compensation
 
     PositionGetter posGet;
 
@@ -94,8 +94,10 @@ public class TurretPinpoint {
         turret.setTargetPosition((int) turretTargetPosition);
 
        // turret.setPower(Math.max(0.7, Math.abs(turret.getCurrentPosition() - turretTargetPosition)) / 500);
-        double velocity = GetTurretVelocity((int) turretTargetPosition, turret.getCurrentPosition());
-        turret.setVelocity(velocity);
+//        double velocity = GetTurretVelocity((int) turretTargetPosition, turret.getCurrentPosition());
+//        turret.setVelocity(velocity);
+
+        turret.setPower(Math.max(0.85, Math.abs(turret.getCurrentPosition() - turretTargetPosition) / 100));
 
         if (telemetry != null){
             telemetry.addData("Turret Target Position", turretTargetPosition);
@@ -103,7 +105,7 @@ public class TurretPinpoint {
             telemetry.addData("Robot Heading", rotation);
             telemetry.addData("SimX", xPositionWithVelocity);
             telemetry.addData("SimY", yPositionWithVelocity);
-            telemetry.addData("Turret Velocity", velocity);
+            // telemetry.addData("Turret Velocity", velocity);
         }
     }
 
