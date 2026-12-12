@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.Utils.Detection.LimelightBallDetection;
 import org.firstinspires.ftc.teamcode.Utils.LinearOpMode2026;
 import org.firstinspires.ftc.teamcode.Utils.MiscUtils;
 import org.firstinspires.ftc.teamcode.Utils.Movement.Pathfinder;
+import org.firstinspires.ftc.teamcode.Utils.Movement.Position;
 import org.firstinspires.ftc.teamcode.Utils.Threads.FollowerThread;
 import org.firstinspires.ftc.teamcode.Utils.Threads.PosiBasedDriveThread;
 
@@ -17,8 +18,8 @@ public class AutoAuto {
     Status status = Status.SEARCHING;
     Status oStatus = Status.COLLECTING;
     int tick = 0;
+    int step = 0;
     boolean active = false;
-    FollowerThread fT;
     ArrayList<BallsTargetingSystem.Ball> balls = new ArrayList<>();
     long oTime = System.currentTimeMillis();
     PosiBasedDriveThread dt;
@@ -49,6 +50,7 @@ public class AutoAuto {
         oTime = System.currentTimeMillis();
         if(oStatus != status) {
             tick = 0;
+            step = 0;
             oStatus = status;
         }
         switch(status) {
@@ -72,7 +74,17 @@ public class AutoAuto {
                 break;
             }
             case COLLECTING: {
-
+                if(step == 0) {
+                    float[] ballPos = balls.get(0).toFieldCoords(opMode.posGet.getPosi().x(),
+                            opMode.posGet.getPosi().y(),
+                            opMode.posGet.getPosi().r());
+                    Pathfinder.pathfind(
+                            (int) opMode.posGet.getPosi().x(),
+                            (int) opMode.posGet.getPosi().y(),
+                            (int) opMode.posGet.getPosi().r(),
+                            (int) ballPos[0],
+                            (int) ballPos[1]);
+                }
                 break;
             }
             case TERMINAL: {
