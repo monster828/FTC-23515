@@ -1,11 +1,7 @@
 package org.firstinspires.ftc.teamcode.BioBuzz;
 
-import com.pedropathing.follower.Follower;
-
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.NueralNetworks.Classes.BallsTargetingSystem;
-import org.firstinspires.ftc.teamcode.NueralNetworks.Classes.NNFileReader;
-import org.firstinspires.ftc.teamcode.NueralNetworks.Classes.Network;
 import org.firstinspires.ftc.teamcode.Utils.Detection.LimelightBallDetection;
 import org.firstinspires.ftc.teamcode.Utils.LinearOpMode2026;
 import org.firstinspires.ftc.teamcode.Utils.MiscUtils;
@@ -14,7 +10,6 @@ import org.firstinspires.ftc.teamcode.Utils.Threads.FollowerThread;
 import org.firstinspires.ftc.teamcode.Utils.Threads.PosiBasedDriveThread;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 
 public class AutoAuto {
     public static Telemetry tem;
@@ -43,6 +38,8 @@ public class AutoAuto {
         //fT.start();
         dt.start();
         active = true;
+
+        opMode.flywheel.setVelocity(1250);
     }
 
     public void tick() {
@@ -118,5 +115,23 @@ public class AutoAuto {
         }
 
         return ordered;
+    }
+
+    public void ShootAllPollen(){
+        StartShooting();
+
+        // WAIT a second
+
+        StopShooting();
+    }
+
+    public void StartShooting(){
+        opMode.lift.setPower(opMode.LIFT_POWER);
+        opMode.intake.setPower(opMode.INTAKE_POWER);
+    }
+
+    public void StopShooting(){
+        opMode.lift.setPower(0);
+        opMode.intake.setPower(0);
     }
 }
