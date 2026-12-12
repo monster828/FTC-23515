@@ -34,6 +34,7 @@ public class PosiBasedDriveThread extends Thread {
     public static int lookAhead = 5;
     private boolean last = false;
     public boolean idle = false;
+    public static int skips = 2;
 
     @Override
     public void run() {
@@ -111,11 +112,13 @@ public class PosiBasedDriveThread extends Thread {
                     if(i == path.size()-1) {last = true; i--;}
                     for(int a = 0; a < i; a++) path.remove(0);
                 } else if(m < tolerance && (MiscUtils.getAngleDifferenceDegrees(path.get(0).r(),robot.r()) < rotTolerance || path.size() > 1)) {
-                    if(!last && path.size() == 2) last = true;
-                    else path.remove(0);
+                    if(!last && path.size() < 1+skips) last = true;
+                    else if (skips > 0) {
+                        path.subList(0, skips).clear();
+                    }
                     if(last) while(!path.isEmpty())path.remove(0);
                 }
-                if(path.size() > 2) last = false;
+                if(path.size() > 1+skips) last = false;
             } else {
                 last = false;
                 idle = true;

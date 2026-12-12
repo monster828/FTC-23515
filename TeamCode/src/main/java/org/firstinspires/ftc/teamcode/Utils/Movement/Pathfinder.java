@@ -152,7 +152,7 @@ public class Pathfinder {
         }
     }
 
-    public static float freq = 0.2f;
+    public static float freq = 0.1f;
     public static void generatePoses() {
         pos = new ArrayList<>();
         float time = 0;
