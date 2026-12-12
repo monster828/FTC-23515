@@ -83,7 +83,16 @@ public class AutoAuto {
                 break;
             }
             case SHOOTING: {
-
+                if (tick < 1000) {
+                    opMode.lift.setPower(opMode.LIFT_POWER);
+                    opMode.intake.setPower(opMode.INTAKE_POWER);
+                } else {
+                    opMode.lift.setPower(0);
+                    opMode.intake.setPower(0);
+                }
+                if(tick > 1200) {
+                    status = Status.SEARCHING;
+                }
                 break;
             }
         }
@@ -115,23 +124,5 @@ public class AutoAuto {
         }
 
         return ordered;
-    }
-
-    public void ShootAllPollen(){
-        StartShooting();
-
-        // WAIT a second
-
-        StopShooting();
-    }
-
-    public void StartShooting(){
-        opMode.lift.setPower(opMode.LIFT_POWER);
-        opMode.intake.setPower(opMode.INTAKE_POWER);
-    }
-
-    public void StopShooting(){
-        opMode.lift.setPower(0);
-        opMode.intake.setPower(0);
     }
 }
