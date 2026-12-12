@@ -19,6 +19,7 @@ public class AutoAuto {
     Status oStatus = Status.COLLECTING;
     int tick = 0;
     int step = 0;
+    int runs = 0;
     boolean active = false;
     ArrayList<BallsTargetingSystem.Ball> balls = new ArrayList<>();
     long oTime = System.currentTimeMillis();
@@ -84,6 +85,14 @@ public class AutoAuto {
                             (int) opMode.posGet.getPosi().r(),
                             (int) ballPos[0],
                             (int) ballPos[1]);
+                    if(Pathfinder.pos.size() > 1) {
+                        dt.queuePath(Pathfinder.pos.toArray(new Position[0]));
+                        Pathfinder.saveI(1,50,"PathfinderTest"+runs);
+                        step = 1;
+                    }
+                }
+                if(step == 1) {
+                    if(dt.idle()) status = Status.TERMINAL;
                 }
                 break;
             }
