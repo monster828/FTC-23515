@@ -40,6 +40,7 @@ public class AutoAuto {
         active = true;
 
         opMode.flywheel.setVelocity(1250);
+        opMode.intake.setPower(opMode.INTAKE_POWER);
     }
 
     public void tick() {
@@ -85,12 +86,10 @@ public class AutoAuto {
             case SHOOTING: {
                 if (tick < 1000) {
                     opMode.lift.setPower(opMode.LIFT_POWER);
-                    opMode.intake.setPower(opMode.INTAKE_POWER);
                 } else {
                     opMode.lift.setPower(0);
-                    opMode.intake.setPower(0);
                 }
-                if(tick > 1200) {
+                if(tick > 1000) {
                     status = Status.SEARCHING;
                 }
                 break;
