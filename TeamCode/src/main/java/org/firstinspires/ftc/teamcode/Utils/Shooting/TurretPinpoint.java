@@ -49,26 +49,8 @@ public class TurretPinpoint {
     double range = maxPosition - minPosition;
 
     public void DoTurret(){
-        long currentTime = System.currentTimeMillis(); // Or your own timer
-        if (lastLoopTime != 0) {
-            estimatedDt = (double) (currentTime - lastLoopTime) / 1000;
-        }
-        lastLoopTime = currentTime;
-
-        estimatedDt = Math.max(0.005, Math.min(estimatedDt, 0.100));
-
-        // If your motor/hub takes roughly 2 fixed loop cycles to process a command:
-        double hardwareLatencyBuffer = estimatedDt * 2.0;
-
-        // Combine with your base tuning parameter
-        double dynamicTranslationTimeAhead = baseTranslationTimeAhead + hardwareLatencyBuffer;
-        double dynamicRotationTimeAhead = baseRotationTimeAhead + hardwareLatencyBuffer;
-
-        UpdatePositionWithVelocity(dynamicTranslationTimeAhead);
-
         double rotation = posGet.r();
         double rotationVelocity = posGet.getVr();
-        double rotationVelocityCompensation = rotationVelocity * dynamicRotationTimeAhead;
 
         double yPosition = posGet.y();
         double[] goalPosition;
@@ -78,20 +60,62 @@ public class TurretPinpoint {
             goalPosition = yPosition > 72 ? goalPositionTipped : goalPositionUp; // Update to toggle
         }
 
-        double disX = goalPosition[0] - xPositionWithVelocity;
-        double disY = goalPosition[1] - yPositionWithVelocity;
+        double rotationCompensation = rotation + rotationVelocity * 0.05;
 
-        double angle = Math.toDegrees(Math.atan2(disX,disY));
-
-        double relativeAngle = angle - rotation + rotationVelocityCompensation;
-
-        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(relativeAngle, 537.7);
+        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(-rotationCompensation, 537.7);
 
         if (turretTargetPosition > maxPosition || turretTargetPosition < minPosition) {
             turretTargetPosition = minPosition + ((turretTargetPosition - minPosition) % range + range) % range;
         }
 
         turret.setTargetPosition((int) turretTargetPosition);
+
+
+
+
+
+
+
+//        long currentTime = System.currentTimeMillis(); // Or your own timer
+//        if (lastLoopTime != 0) {
+//            estimatedDt = (double) (currentTime - lastLoopTime) / 1000;
+//        }
+//        lastLoopTime = currentTime;
+//
+//        estimatedDt = Math.max(0.005, Math.min(estimatedDt, 0.100));
+//
+//        // If your motor/hub takes roughly 2 fixed loop cycles to process a command:
+//        double hardwareLatencyBuffer = estimatedDt * 2.0;
+//
+//        // Combine with your base tuning parameter
+//        double dynamicTranslationTimeAhead = baseTranslationTimeAhead + hardwareLatencyBuffer;
+//        double dynamicRotationTimeAhead = baseRotationTimeAhead + hardwareLatencyBuffer;
+//
+//        UpdatePositionWithVelocity(dynamicTranslationTimeAhead);
+//
+//        double rotation = posGet.r();
+//        double rotationVelocity = posGet.getVr();
+////        double rotationVelocityCompensation = rotationVelocity * dynamicRotationTimeAhead;
+//
+//        double disX = goalPosition[0] - xPositionWithVelocity;
+//        double disY = goalPosition[1] - yPositionWithVelocity;
+//
+//        double angle = Math.toDegrees(Math.atan2(disX,disY));
+//
+//        // double relativeAngle = angle - rotation + rotationVelocityCompensation;
+//
+////        double turretTargetPosition = MiscUtils.getMotorPositionFromDegrees(relativeAngle, 537.7);
+////
+//
+//
+//        double tx = rotation + angle - MiscUtils.getDegreesFromMotor(turret.getCurrentPosition(), 537.7);
+//        double turretTargetPosition = turret.getCurrentPosition() + MiscUtils.getMotorPositionFromDegrees(-tx * 1.1 + rotationVelocity * 0.05, 537.7);
+//
+//        if (turretTargetPosition > maxPosition || turretTargetPosition < minPosition) {
+//            turretTargetPosition = minPosition + ((turretTargetPosition - minPosition) % range + range) % range;
+//        }
+//
+//        turret.setTargetPosition((int) turretTargetPosition);
 
        // turret.setPower(Math.max(0.7, Math.abs(turret.getCurrentPosition() - turretTargetPosition)) / 500);
 //        double velocity = GetTurretVelocity((int) turretTargetPosition, turret.getCurrentPosition());
@@ -101,7 +125,7 @@ public class TurretPinpoint {
 
         if (telemetry != null){
             telemetry.addData("Turret Target Position", turretTargetPosition);
-            telemetry.addData("Global Angle to Goal", angle);
+            //telemetry.addData("Global Angle to Goal", angle);
             telemetry.addData("Robot Heading", rotation);
             telemetry.addData("SimX", xPositionWithVelocity);
             telemetry.addData("SimY", yPositionWithVelocity);

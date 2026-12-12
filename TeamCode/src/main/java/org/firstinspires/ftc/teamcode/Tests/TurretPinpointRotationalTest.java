@@ -18,6 +18,8 @@ public class TurretPinpointRotationalTest extends LinearOpMode2026 {
     public void runOpMode() throws InterruptedException {
         config();
 
+        posGet.Reset();
+
         teleopMovementUtil = new TeleopMovementUtil(gamepad1, mot, true);
         turretPinpoint = new TurretPinpoint(posGet, turret, telemetry);
 
