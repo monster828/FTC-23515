@@ -37,10 +37,12 @@ public class Pathfinder {
         //Fl1 47 in +y, 6in yW, 5in xW
         //FL2 94 in +x, 6in xW, 5in yW
         //Beam1 51 in +y, 46 in +x, 3in xW, 39in yW
-        MatrixDrawer.fillSquare(obstacleDef,0,47-buffer,5+buffer,6+(buffer*2),true);
+        MatrixDrawer.fillSquare(obstacleDef,0,47-buffer,5+buffer,6+(buffer*2),true); //Flowers
         MatrixDrawer.fillSquare(obstacleDef,94-buffer,0,6+(buffer*2),5+buffer,true);
-        MatrixDrawer.fillSquare(obstacleDef,46-buffer,51-buffer,3+(buffer*2),39+(buffer*2),true);
-        MatrixDrawer.fillSquare(obstacleDef,94-buffer,51-buffer,3+(buffer*2),39+(buffer*2),true);
+
+        MatrixDrawer.fillSquare(obstacleDef,45-buffer,51-buffer,3+(buffer*2),41+(buffer*2),true); //Hive
+        MatrixDrawer.fillSquare(obstacleDef,93-buffer,51-buffer,3+(buffer*2),41+(buffer*2),true);
+
         MatrixDrawer.fillSquare(obstacleDef,135-buffer,93-buffer,5+buffer,6+(buffer*2),true);
         MatrixDrawer.fillSquare(obstacleDef,46-buffer,135-buffer,6+(buffer*2),5+buffer,true);
         MatrixDrawer.fillSquare(obstacleDef,0,0,buffer,141,true);
@@ -152,7 +154,7 @@ public class Pathfinder {
         }
     }
 
-    public static float freq = 0.1f;
+    public static float freq = 0.12f;
     public static void generatePoses() {
         pos = new ArrayList<>();
         float time = 0;

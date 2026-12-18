@@ -72,7 +72,7 @@ public class PosiBasedDriveThread extends Thread {
                                     (path.get(0).getTimeStamp()-pos2.getTimeStamp()))/
                                     MovementUtils.v(MiscUtils.getAngleDifferenceDegrees(robot.r(),(float) Math.toDegrees(angle)))
                     );
-                    transP = MiscUtils.Clamp(transP,0.15f,1);
+                    transP = MiscUtils.Clamp(transP,0.1f,1);
                 }
 
                 float m;
@@ -81,15 +81,15 @@ public class PosiBasedDriveThread extends Thread {
                 } else {
                     m = path.get(0).getDistTo(robot);
                 }
-                float p2 = 0;
+                float p2 = MiscUtils.Clamp(transP*(m/5),0.1f,transP);
                 //if(transP > 0)
-                    p2 = MiscUtils.Clamp(transP*(m/5),0.1f,transP);
                 opMode.threadTelemetry.addData(this,"Power", String.valueOf(p2));
                 opMode.threadTelemetry.addData(this,"Angle", String.valueOf(angle));
                 opMode.threadTelemetry.addData(this,"rP", String.valueOf(rP));
                 opMode.threadTelemetry.addData(this,"distance", String.valueOf(m));
                 opMode.threadTelemetry.addData(this,"last", String.valueOf(last));
                 opMode.threadTelemetry.addData(this,"Points remaining", String.valueOf(path.size()));
+
 
                 DriveUtils.setBiases(1,1,1);
                 DriveUtils.FieldDriveThing((float)Math.sin(angle)*p2,(float)Math.cos(angle)*p2,rP,0.8f, (float) Math.toRadians(robot.r()),mot);
@@ -112,13 +112,13 @@ public class PosiBasedDriveThread extends Thread {
                     if(i == path.size()-1) {last = true; i--;}
                     for(int a = 0; a < i; a++) path.remove(0);
                 } else if(m < tolerance && (MiscUtils.getAngleDifferenceDegrees(path.get(0).r(),robot.r()) < rotTolerance || path.size() > 1)) {
-                    if(!last && path.size() < 1+skips) last = true;
+                    if(!last && path.size() < 2*skips) last = true;
                     else if (skips > 0) {
                         path.subList(0, skips).clear();
                     }
                     if(last) while(!path.isEmpty())path.remove(0);
                 }
-                if(path.size() > 1+skips) last = false;
+                if(path.size() > 2*skips) last = false;
             } else {
                 last = false;
                 idle = true;
