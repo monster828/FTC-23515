@@ -34,7 +34,7 @@ public class PosiBasedDriveThread extends Thread {
     public static int lookAhead = 5;
     private boolean last = false;
     public boolean idle = false;
-    public static int skips = 2;
+    public static int skips = 3;
 
     @Override
     public void run() {
@@ -72,7 +72,7 @@ public class PosiBasedDriveThread extends Thread {
                                     (path.get(0).getTimeStamp()-pos2.getTimeStamp()))/
                                     MovementUtils.v(MiscUtils.getAngleDifferenceDegrees(robot.r(),(float) Math.toDegrees(angle)))
                     );
-                    transP = MiscUtils.Clamp(transP,0.1f,1);
+                    transP = MiscUtils.Clamp(transP,0.15f,1);
                 }
 
                 float m;
@@ -81,7 +81,7 @@ public class PosiBasedDriveThread extends Thread {
                 } else {
                     m = path.get(0).getDistTo(robot);
                 }
-                float p2 = MiscUtils.Clamp(transP*(m/5),0.1f,transP);
+                float p2 = MiscUtils.Clamp(transP*(m/5),0.15f,transP);
                 //if(transP > 0)
                 opMode.threadTelemetry.addData(this,"Power", String.valueOf(p2));
                 opMode.threadTelemetry.addData(this,"Angle", String.valueOf(angle));
@@ -164,6 +164,10 @@ public class PosiBasedDriveThread extends Thread {
 
         }
         last = false;
+    }
+
+    public synchronized void reset() {
+        path.clear();
     }
 
     public synchronized boolean idle() {return idle;}

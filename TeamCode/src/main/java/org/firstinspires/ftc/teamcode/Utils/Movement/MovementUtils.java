@@ -14,7 +14,7 @@ public class MovementUtils {
         //return (float) sqrt(Math.pow((sin(angle)*StrafeA),2)+Math.pow((cos(angle)*ForwardBackA),2));
         //return Math.abs(((angle%180)/90)-1)*ForwardBackA+Math.abs((((angle+90)%180)/90)-1)*StrafeA;
         //return (0.0001f*angle*angle*angle)+(0.012f*angle*angle)-(2.3751f*angle)+160.75f;
-        return ((0.0004f*angle*angle*angle)-(0.048f*angle*angle)-(0.165f*angle)+200.708f)*1.2f;
+        return ((0.0004f*angle*angle*angle)-(0.048f*angle*angle)-(0.165f*angle)+200.708f)*1.5f;
     }
     public static float topA=199; //159
 

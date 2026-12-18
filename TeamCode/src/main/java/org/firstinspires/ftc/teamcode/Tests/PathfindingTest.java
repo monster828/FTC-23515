@@ -33,8 +33,8 @@ public class PathfindingTest extends LinearOpMode2026 {
         //posGet.setSetup(RobotOdoSetup.PINPOINTSTARTER2026);
         Random random = new Random();
         PosiBasedDriveThread dt = new PosiBasedDriveThread(this);
-        Pathfinder.compileDefaultObstaclesLC(13);
-        MatrixDrawer.fillSquare(Pathfinder.obstacle,38,0,120,72,true);
+        Pathfinder.compileDefaultObstaclesLC(14);
+        //MatrixDrawer.fillSquare(Pathfinder.obstacle,38,0,120,72,true);
         posGet.setOffset(9,9);
         waitForStart();
         dt.start();
@@ -45,7 +45,8 @@ public class PathfindingTest extends LinearOpMode2026 {
                 new Position(12,12,0),
                 new Position(13,13,0),
                 new Position(14,14,0),
-                new Position(15,15,0)
+                new Position(15,15,0),
+                new Position(16,16,0)
         };
         dt.queuePath(startLaunch);
         sleep(500);
@@ -54,7 +55,7 @@ public class PathfindingTest extends LinearOpMode2026 {
 
         int runs = 0;
 
-        while(opModeIsActive()) {
+        while(opModeIsActive() && !gamepad1.a) {
             if(Pathfinder.obstacle[(int) posGet.getPosi().x()][(int) posGet.getPosi().y()]) continue;
             int x = -1; int y = -1;
             for(int i = 0; i < 30; i++) {
@@ -83,10 +84,19 @@ public class PathfindingTest extends LinearOpMode2026 {
                 if(Pathfinder.pos.size() < 2) continue;
                 sleep(40);
                 while(!dt.idle() && opModeIsActive() && !gamepad1.a);
-                while(gamepad1.a);
                 runs++;
             }
-
         }
+
+        dt.reset();
+        Pathfinder.pathfind(
+                (int) posGet.getPosi().x(),
+                (int) posGet.getPosi().y(),
+                (int) posGet.getPosi().r(),
+                13,
+                13
+        );
+        dt.queuePath(Pathfinder.pos.toArray(new Position[0]));
+        while(!dt.idle() && opModeIsActive());
     }
 }

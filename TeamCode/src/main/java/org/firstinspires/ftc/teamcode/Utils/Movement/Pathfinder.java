@@ -159,7 +159,10 @@ public class Pathfinder {
         pos = new ArrayList<>();
         float time = 0;
         for(int i = 0; i < pathPoints.length-1; i++) {
-            Position po0 = new Position(pathPoints[i][0],pathPoints[i][1],pointAngle[i]);
+            float r;
+            //r = pointAngle[i];
+            r = 0;
+            Position po0 = new Position(pathPoints[i][0],pathPoints[i][1],r);
             po0.setTimeStamp((long) (time*1000)); time += freq;
             pos.add(po0);
             float distance = (float) Math.sqrt(((pathPoints[i][0]-pathPoints[i+1][0])*(pathPoints[i][0]-pathPoints[i+1][0]))+((pathPoints[i][1]-pathPoints[i+1][1])*(pathPoints[i][1]-pathPoints[i+1][1])));
@@ -167,6 +170,7 @@ public class Pathfinder {
             float sin = (float) Math.sin(angle); float cos = (float) Math.cos(angle);
             float d = 0;
             float a = 0;
+            ArrayList<Position> nP = new ArrayList<>();
             ArrayList<Position> po2 = new ArrayList<>();
             while(d+(MovementUtils.velocity(0,a)*freq)+1 < distance/2.0f) {
                 d = MovementUtils.distanceCovered(0,a);
@@ -175,11 +179,12 @@ public class Pathfinder {
                         pathPoints[i][1]+(cos*d),
                         0);
                 p.setTimeStamp((long) (time*1000));
-                pos.add(p);
-                po2.add(new Position(
+                pos.add(p); nP.add(p);
+                Position p2 = new Position(
                         pathPoints[i+1][0]-(sin*d),
                         pathPoints[i+1][1]-(cos*d),
-                        0));
+                        0);
+                po2.add(p2); nP.add(p2);
                 a += freq;
                 time += freq;
             }
@@ -188,11 +193,17 @@ public class Pathfinder {
                 pos.add(po2.get(b));
                 time += freq;
             }
+            /*for(int b = 0; b < nP.size(); b++) {
+                nP.get(b).setR(pointAngle[i]+(((float) (pointAngle[i + 1] - pointAngle[i]) / nP.size())*b));
+            }*/
         }
+        float r;
+        //r = pointAngle[pathPoints.length-1];
+        r = 0;
         pos.add(new Position(
                 pathPoints[pathPoints.length-1][0],
                 pathPoints[pathPoints.length-1][1],
-                pointAngle[pathPoints.length-1]));
+                r));
     }
 
     public static void pathfind(int x0, int y0, int r, int x1, int y1) {
