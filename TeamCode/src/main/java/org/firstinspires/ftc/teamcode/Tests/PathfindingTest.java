@@ -79,7 +79,7 @@ public class PathfindingTest extends LinearOpMode2026 {
                 );
                 threadTelemetry.addData(this,"Target pos", x+","+y);
                 threadTelemetry.update(this);
-                Pathfinder.saveI(1,50,"PathfinderTest"+runs);
+                //Pathfinder.saveI(1,50,"PathfinderTest"+runs);
                 dt.queuePath(Pathfinder.pos.toArray(new Position[0]));
                 if(Pathfinder.pos.size() < 2) continue;
                 sleep(40);
